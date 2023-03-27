@@ -1,0 +1,105 @@
+<?php
+
+/**
+ * @file
+ * Contains elastic_enterprise_search.module.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\elastic_enterprise_search\Entity\Server;
+use Drupal\Core\Render\Element;
+use Drupal\Core\Url;
+
+/*
+ * Load all theme functions.
+ */
+require_once __DIR__ . '/elastic_enterprise_search.theme.inc';
+
+/**
+ * Implements hook_help().
+ */
+function elastic_enterprise_search_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    // Main module help for the elastic_enterprise_search module.
+    case 'help.page.elastic_enterprise_search':
+      $output = '';
+      $output .= '<h3>' . t('About') . '</h3>';
+      $output .= '<p>' . t('Drupal module to interact with elastic app search.') . '</p>';
+      return $output;
+
+    default:
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function elastic_enterprise_search_theme() {
+  return [
+    'elastic_enterprise_search_admin_fields_table' => [
+      'render element' => 'element',
+    ],
+    'engine' => [
+      'variables' => [
+        'data' => NULL,
+        'engine' => NULL,
+        'server_count' => NULL,
+        'server_count_error' => NULL,
+        'index_process' => NULL,
+        'description' => NULL,
+        'table' => NULL,
+        'form' => NULL
+      ],
+    ],
+    'server' => [
+      'variables' => [
+        'data' => NULL,
+        'server' => NULL,
+        'engines' => NULL,
+        'description' => NULL,
+        'table' => NULL,
+        'form' => NULL
+      ],
+    ],
+    'searchui_block' => [
+      'variables' => [
+        'content' => NULL,
+        'engine' => NULL,
+        'fields' => NULL
+      ],
+      'render element' => 'children',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_node_update().
+ */
+function elastic_enterprise_search_node_insert($node) {
+  if ($node->isPublished()) {
+    // Generate alias before indexing as alias will not be available.
+    \Drupal::service('pathauto.generator')->updateEntityAlias($node, 'insert');
+    \Drupal::service('elastic_enterprise_search.entity.tracking_manager')->trackerInsertNode($node);
+  }
+}
+
+/**
+ * Implements hook_node_update().
+ */
+function elastic_enterprise_search_node_update($node) {
+
+  if ($node->original->status->getString() === "1" && $node->status->getString() !== "1") {
+    \Drupal::service('elastic_enterprise_search.entity.tracking_manager')->trackerDeleteNode($node);
+  }
+
+  if ($node->status->getString() === "1") {
+    \Drupal::service('elastic_enterprise_search.entity.tracking_manager')->trackerUpdateNode($node);
+  }
+}
+
+/**
+ * Implements hook_node_delete().
+ */
+function elastic_enterprise_search_node_delete($node) {
+  \Drupal::service('elastic_enterprise_search.entity.tracking_manager')->trackerDeleteNode($node);
+}

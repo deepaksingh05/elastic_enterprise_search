@@ -1,0 +1,5 @@
+name: 'elastic_enterprise_search'
+type: module
+description: 'CCF module to interact with elastic enterprise search.'
+core_version_requirement: ^8 || ^9
+package: 'CCF'

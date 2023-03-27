@@ -1,0 +1,33 @@
+# elastic_enterprise_search.overview:
+#   route_name: entity.elastic_enterprise_search_server.collection
+#   base_route: elastic_enterprise_search.overview
+#   title: 'Overview'
+
+#Server Links
+entity.elastic_enterprise_search_server.canonical:
+  route_name: entity.elastic_enterprise_search_server.canonical
+  base_route: entity.elastic_enterprise_search_server.canonical
+  title: 'View'
+
+entity.elastic_enterprise_search_server.edit_form:
+  route_name: entity.elastic_enterprise_search_server.edit_form
+  base_route: entity.elastic_enterprise_search_server.canonical
+  title: 'Edit'
+
+#Engine Links
+entity.elastic_enterprise_search_engine.canonical:
+  route_name: entity.elastic_enterprise_search_engine.canonical
+  base_route: entity.elastic_enterprise_search_engine.canonical
+  title: 'View'
+
+entity.elastic_enterprise_search_engine.edit_form:
+  route_name: entity.elastic_enterprise_search_engine.edit_form
+  base_route: entity.elastic_enterprise_search_engine.canonical
+  title: 'Edit'
+  weight: 6
+
+entity.elastic_enterprise_search_engine.schema:
+  title: 'Schema'
+  route_name: entity.elastic_enterprise_search_engine.schema
+  base_route: entity.elastic_enterprise_search_engine.canonical
+  weight: 10

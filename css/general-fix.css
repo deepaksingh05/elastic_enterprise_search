@@ -1,0 +1,97 @@
+.button.sui-search-box__submit {
+  color: #fff;
+  background: #009dd2;
+  border-radius: 1.25rem;
+  width: 154px;
+  border: 2px solid #009dd2;
+  text-shadow: none;
+  box-shadow: none;
+  margin-left: 8px;
+}
+.sui-search-box__submit:focus,
+.sui-search-box__submit:hover {
+  background: #0080ac;
+  border: 2px solid #00779f;
+}
+.sui-search-box .button-wrapper {
+  position: relative;
+}
+.sui-search-box:before {
+  font-family: FontAwesome;
+  content: "\f002";
+  display: inline-block;
+  padding-right: 3px;
+  vertical-align: middle;
+  position: absolute;
+  right: 22px;
+  top: calc(50% - 2px);
+  transform: translateY(-50%);
+  color: white;
+  cursor: pointer;
+}
+.sui-search-box:before:hover .sui-search-box__submit {
+  background: #0080ac;
+  border-color: #00779f;
+}
+.sui-facet__title {
+  font-size: 19.2px;
+  font-weight: 700;
+  color: #46565e;
+  padding-left: 15px;
+  position: relative;
+  cursor: pointer;
+  text-transform: capitalize;
+}
+.sui-search-box__text-input {
+  width: 313px;
+}
+.sui-facet__title:hover {
+  color: #009dd2;
+}
+.sui-facet__title::before {
+  font-family: FontAwesome;
+  content: "\f0da";
+  position: absolute;
+  left: 0;
+}
+.sui-facet.show .sui-facet__title::before {
+  content: "\f0d7";
+  left: -4px;
+}
+.sui-multi-checkbox-facet {
+  display: none;
+}
+.sui-facet-view-more {
+  display: none;
+}
+.sui-facet.show .sui-facet-view-more {
+  display: block;
+}
+.sui-facet+.sui-facet {
+  margin-top: 0;
+}
+
+@media (max-width: 1024px) {
+  .sui-search-box {
+    flex-wrap: wrap;
+  }
+  .button.sui-search-box__submit {
+    margin-left: 0;
+    height: 45px;
+    margin-top: 10px;
+    width: 210px;
+    padding-left: 0;
+    padding-right: 30px;
+    justify-content: center;
+  }
+  .sui-search-box:before {
+    left: 132px;
+    bottom: 8px;
+    transform: none;
+    right: auto;
+    top: auto;
+  }
+  .sui-search-box__text-input {
+    width: 100%;
+  }
+}

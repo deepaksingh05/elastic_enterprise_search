@@ -1,0 +1,13 @@
+services:
+  logger.channel.elastic_enterprise_search:
+    parent: logger.channel_base
+    arguments: ['elastic_enterprise_search']
+  elastic_enterprise_search.client:
+    class: Drupal\elastic_enterprise_search\ElasticEnterpriseSearchClient
+    arguments: ['@http_client', '@config.factory']
+  elastic_enterprise_search.tracker:
+    class: Drupal\elastic_enterprise_search\Tracker\Tracker
+    arguments: []
+  elastic_enterprise_search.entity.tracking_manager:
+    class: Drupal\elastic_enterprise_search\Tracker\TrackingManager
+    arguments: []
