@@ -1,16 +1,16 @@
 {
-    "name": "elastic_enterprise_search",
+    "name": "drupal/enterprise-search",
     "type": "drupal-module",
-    "description": "CCF module to interact with elastic app search.",
+    "description": "Module to interact with elastic app search.",
     "keywords": [
     ],
-    "homepage": "https://github.com/gauravmehrasrijan/elastic_enterprise_search",
+    "homepage": "https://github.com/gauravmehrasrijan/appsearch",
     "minimum-stability": "dev",
     "support": {
-        "issues": "https://github.com/gauravmehrasrijan/elastic_enterprise_search/issues",
-        "source": "https://github.com/gauravmehrasrijan/elastic_enterprise_search"
+        "issues": "https://github.com/gauravmehrasrijan/appsearch/issues",
+        "source": "https://github.com/gauravmehrasrijan/appsearch"
     },
     "require": {
-        "elastic/app-search": "7.11.1"
+        "elastic/enterprise-search": "^8.6"
     }
 }

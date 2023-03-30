@@ -1,0 +1,13 @@
+services:
+  logger.channel.appsearch:
+    parent: logger.channel_base
+    arguments: ['appsearch']
+  appsearch.client:
+    class: Drupal\appsearch\AppsearchClient
+    arguments: ['@http_client', '@config.factory']
+  appsearch.tracker:
+    class: Drupal\appsearch\Tracker\Tracker
+    arguments: []
+  appsearch.entity.tracking_manager:
+    class: Drupal\appsearch\Tracker\TrackingManager
+    arguments: []

@@ -1,0 +1,33 @@
+# appsearch.overview:
+#   route_name: entity.appsearch_server.collection
+#   base_route: appsearch.overview
+#   title: 'Overview'
+
+#Server Links
+entity.appsearch_server.canonical:
+  route_name: entity.appsearch_server.canonical
+  base_route: entity.appsearch_server.canonical
+  title: 'View'
+
+entity.appsearch_server.edit_form:
+  route_name: entity.appsearch_server.edit_form
+  base_route: entity.appsearch_server.canonical
+  title: 'Edit'
+
+#Engine Links
+entity.appsearch_engine.canonical:
+  route_name: entity.appsearch_engine.canonical
+  base_route: entity.appsearch_engine.canonical
+  title: 'View'
+
+entity.appsearch_engine.edit_form:
+  route_name: entity.appsearch_engine.edit_form
+  base_route: entity.appsearch_engine.canonical
+  title: 'Edit'
+  weight: 6
+
+entity.appsearch_engine.schema:
+  title: 'Schema'
+  route_name: entity.appsearch_engine.schema
+  base_route: entity.appsearch_engine.canonical
+  weight: 10
