@@ -251,7 +251,7 @@ class Engine extends ConfigEntityBase implements EngineInterface{
     if (!$elasticlient) {
       return;
     }
-    $engine = $elasticlient->getEngine($this->id());
+    $engine = $elasticlient->getEngine(new Request\GetEngine($this->id()));
 
     if ($engine) {
       return $engine;
@@ -301,15 +301,20 @@ class Engine extends ConfigEntityBase implements EngineInterface{
   /**
    * {@inheritdoc}
    */
-  public function indexDocuments($documents) {
+  public function indexDocuments(array $documents) {
+    $indexable_docs = [];
     $path = \Drupal::request()->getHost();
     \Drupal::logger('appsearch')->notice('Indexed ' . $this->id() . ' from ' . $path);
-    $doc = new Schema\Document($documents[0]['id']);
-    unset($documents[0]['id']);
-    foreach($documents[0] as $key => $document) {
-      $doc->$key = $document;
+    foreach($documents as $document){
+      $doc = new Schema\Document($document['id']);
+      unset($document['id']);
+      foreach($document as $key => $value) {
+        $doc->$key = $value;
+      }
+      array_push($indexable_docs, $doc);
+      unset($doc);
     }
-    $this->getClient()->indexDocuments(new Request\IndexDocuments($this->id(), [$doc]));
+    $this->getClient()->indexDocuments(new Request\IndexDocuments($this->id(), $indexable_docs));
     return 0;
   }
 
@@ -317,14 +322,14 @@ class Engine extends ConfigEntityBase implements EngineInterface{
    * {@inheritdoc}
    */
   public function listDocuments() {
-    return $this->getClient()->listDocuments($this->id());
+    return $this->getClient()->listDocuments(new Request\ListDocuments($this->id()));
   }
 
   /**
    * {@inheritdoc}
    */
   public function deleteDocuments($documents) {
-    return $this->getClient()->deleteDocuments($this->id(), $documents);
+    return $this->getClient()->deleteDocuments(new Request\DeleteDocuments($this->id(), $documents));
   }
 
   /**

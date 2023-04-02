@@ -75,7 +75,7 @@ function appsearch_theme() {
 /**
  * Implements hook_node_update().
  */
-function appsearch_node_insert($node) {
+function appsearch_node_insert(Drupal\node\NodeInterface $node) {
   if ($node->isPublished()) {
     // Generate alias before indexing as alias will not be available.
     \Drupal::service('pathauto.generator')->updateEntityAlias($node, 'insert');
@@ -86,7 +86,7 @@ function appsearch_node_insert($node) {
 /**
  * Implements hook_node_update().
  */
-function appsearch_node_update($node) {
+function appsearch_node_update(Drupal\node\NodeInterface $node) {
 
   if ($node->original->status->getString() === "1" && $node->status->getString() !== "1") {
     \Drupal::service('appsearch.entity.tracking_manager')->trackerDeleteNode($node);
@@ -100,6 +100,6 @@ function appsearch_node_update($node) {
 /**
  * Implements hook_node_delete().
  */
-function appsearch_node_delete($node) {
+function appsearch_node_delete(Drupal\node\NodeInterface $node) {
   \Drupal::service('appsearch.entity.tracking_manager')->trackerDeleteNode($node);
 }

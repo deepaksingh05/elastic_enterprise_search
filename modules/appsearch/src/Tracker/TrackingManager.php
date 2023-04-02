@@ -56,7 +56,7 @@ class TrackingManager {
     foreach ($engines as $engine) {
       $node_id = $node->getType() . '/' . $node->id() . ':' . $node->get('langcode')->value;
       $data = Database::prepareNodeToIndex($node_id, $engine->getEngineFields());
-      $engine->indexDocuments($data);
+      $engine->indexDocuments([$data]);
 
       if ($isNew) {
         $engine->getTrackerInstance()->trackItemsInserted([$node_id], 0);

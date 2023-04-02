@@ -87,7 +87,7 @@ class Tracker {
    */
   protected function createSelectStatement() {
     $select = $this->getDatabaseConnection()->select('appsearch_item', 'eap');
-    $select->condition('engine_id', $this->engine->id());
+    $select->condition('eap.engine_id', $this->engine->id());
     return $select;
   }
 
@@ -138,7 +138,7 @@ class Tracker {
     $select = $this->createSelectStatement();
     $select->fields('eap', ['item_id']);
     if ($engine_id) {
-      $select->condition('engine_id', $engine_id);
+      $select->condition('eap.engine_id', $engine_id);
     }
     $select->condition('eap.status', $this::STATUS_NOT_INDEXED, '=');
     // Use the same direction for both sorts to avoid performance problems.
@@ -163,7 +163,7 @@ class Tracker {
         // We have to make sure we don't try to insert duplicate items.
         $select = $this->createSelectStatement()
           ->fields('eap', ['item_id']);
-        $select->condition('item_id', $ids_chunk, 'IN');
+        $select->condition('eap.item_id', $ids_chunk, 'IN');
         $existing = $select
           ->execute()
           ->fetchCol();
@@ -320,6 +320,7 @@ class Tracker {
       if ($limit >= 0) {
         $select->range(0, $limit);
       }
+      $res = $select->execute()->fetchCol();
       return $select->execute()->fetchCol();
     }
     catch (\Exception $e) {
@@ -372,6 +373,7 @@ class Tracker {
       if ($datasource_id) {
         $select->condition('datasource', $datasource_id);
       }
+      $count = $select->countQuery()->execute()->fetchField();
       return (int) $select->countQuery()->execute()->fetchField();
     }
     catch (\Exception $e) {

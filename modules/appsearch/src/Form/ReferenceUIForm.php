@@ -6,6 +6,7 @@ use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Ajax\ReplaceCommand;
+use Elastic\EnterpriseSearch\AppSearch\Request\GetSchema;
 
 /**
  * Class ReferenceUIForm.
@@ -208,7 +209,8 @@ class ReferenceUIForm extends EntityForm {
 
     if ($name) {
       $engine = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->load($name);
-      $schema_items = $engine->getClient()->getSchema($name);
+      $schema_items = $engine->getClient()->getSchema(new GetSchema($name));
+      $schema_items = $schema_items->asArray();
       $engine_schema = $engine->getEngineFields();
       foreach ($schema_items as $field => $type) {
         if (isset($engine_schema[$field])) {

@@ -31,7 +31,7 @@ function template_preprocess_appsearch_admin_fields_table(array &$variables) {
     foreach (Element::children($form['fields']) as $name) {
       $row = [];
       foreach (Element::children($form['fields'][$name]) as $field) {
-        if ($cell = render($form['fields'][$name][$field])) {
+        if ($cell = \Drupal::service('renderer')->render($form['fields'][$name][$field])) {
           $row[] = $cell;
         }
       }

@@ -177,6 +177,7 @@ class EngineStatusForm extends FormBase {
 
       case 'wipe_all':
         $form_state->setRedirect('entity.appsearch_engine.wipe_all', ['appsearch_engine' => $engine->id()]);
+        $engine->setItemsTrackable();
         // $engine->performTasks(['wipe_all']);
         break;
 
