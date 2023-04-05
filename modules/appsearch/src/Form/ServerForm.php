@@ -48,19 +48,19 @@ class ServerForm extends EntityForm {
 
     $form['secret'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('Backend Secret Key'),
+      '#title' => $this->t('Private Key'),
       '#maxlength' => 255,
       '#default_value' => $server->getSecret(),
-      '#description' => $this->t($api_endpoint_helptext),
+      '#description' => $this->t('Private key provided in App Search Credentials. Starts with private-'),
       '#required' => TRUE,
     ];
 
     $form['publicKey'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('Backend Public Key'),
+      '#title' => $this->t('Search Key'),
       '#maxlength' => 255,
       '#default_value' => $server->getPublicKey(),
-      '#description' => $this->t('Public key used by react search ui.'),
+      '#description' => $this->t('Search key provided in App Search Credentials. Starts with search-'),
       '#required' => TRUE,
     ];
 

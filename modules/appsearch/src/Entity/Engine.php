@@ -4,7 +4,6 @@ namespace Drupal\appsearch\Entity;
 
 use Drupal\Core\Config\Entity\ConfigEntityBase;
 use Drupal\Core\Entity\EntityStorageInterface;
-use Drupal\appsearch\ElasticSearchInterface;
 use Drupal\appsearch\Utility\Database;
 use Drupal\appsearch\Utility\BatchHelper;
 use Drupal\appsearch\Entity\EngineInterface;
@@ -254,7 +253,7 @@ class Engine extends ConfigEntityBase implements EngineInterface{
     $engine = $elasticlient->getEngine(new Request\GetEngine($this->id()));
 
     if ($engine) {
-      return $engine;
+      return $engine->asArray();
     }
   }
 

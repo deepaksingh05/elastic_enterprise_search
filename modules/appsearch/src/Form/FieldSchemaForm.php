@@ -21,6 +21,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Elastic\EnterpriseSearch\AppSearch;
 use Elastic\EnterpriseSearch\AppSearch\Request;
 use Elastic\EnterpriseSearch\AppSearch\Request\PutSchema;
+use Elastic\EnterpriseSearch\AppSearch\Schema;
 use Elastic\EnterpriseSearch\AppSearch\Schema\SchemaUpdateRequest;
 
 /**
@@ -259,10 +260,11 @@ class FieldSchemaForm extends EntityForm {
     if ($status) {
       $engine->setItemsTrackable();
       if ($engine->getServerInstance()->isAvailable()) {
-        $fields = json_encode($this->formatSchema($field_values, TRUE));
-        // @todo We have to pass Elastic\EnterpriseSearch\AppSearch\Schema\SchemaUpdateRequest in place of $fields however this is
-        // failing currently.
-        $engine->getClient()->putSchema(New PutSchema($engine->id(), $fields));
+        $schema = new Schema\SchemaUpdateRequest();
+        foreach($field_values as $field=>$field_settings){
+          $schema->$field = $field_settings['type'];
+        }
+        $engine->getClient()->putSchema(New PutSchema($engine->id(), $schema));
       }
     }
 

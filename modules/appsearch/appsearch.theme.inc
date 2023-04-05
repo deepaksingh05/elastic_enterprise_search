@@ -12,6 +12,7 @@ use Drupal\Core\Url;
 use Drupal\appsearch\Utility\Common;
 use Drupal\Core\Link;
 use Drupal\Component\Serialization\Json;
+use Elastic\EnterpriseSearch\AppSearch\Request;
 
 /**
  * Prepares variables for appsearch_admin_fields_table form templates.
@@ -100,12 +101,7 @@ function template_preprocess_engine(array &$variables) {
   ];
 
   $rows[] = [
-    'label' => t('Documents Processed'),
-    'info' => ($indexed_count) ? $indexed_count : $engine_info['document_count']
-  ];
-
-  $rows[] = [
-    'label' => t('Failure Count'),
+    'label' => t('Failure/Pending Documents Count'),
     'info' => ($total_count - $engine_info['document_count'])
   ];
 
@@ -165,7 +161,7 @@ function template_preprocess_server(array &$variables) {
 
   if ($server->isAvailable()) {
     $engines_in_sync = $server->getEngines();
-    $engines = $server->getClient()->listEngines();
+    $engines = $server->getClient()->listEngines(new Request\ListEngines());
 
     $headers = [
       'Engine ID',

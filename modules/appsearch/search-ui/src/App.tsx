@@ -22,9 +22,9 @@ import "@elastic/react-search-ui-views/lib/styles/styles.css";
 import { SearchDriverOptions } from "@elastic/search-ui";
 
 const connector = new AppSearchAPIConnector({
-  searchKey: "search-zh61j1dr67dj3p9a7fqks9n7", //(window as any).appConfig.searchKeys,
-  engineName: "localglobalsearchengine", //(window as any).appConfig.engineName,
-  endpointBase: "https://dev-eps.foundationservices.crohnscolitisfoundation.org", //(window as any).appConfig.endPointBase
+  searchKey: appConfig?.searchKey,
+  engineName: appConfig?.engineName,
+  endpointBase: appConfig?.endpointBase,
 });
 
 const config: SearchDriverOptions = {

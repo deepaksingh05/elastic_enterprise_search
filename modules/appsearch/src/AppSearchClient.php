@@ -58,11 +58,6 @@ class AppsearchClient implements AppsearchClientInterface {
       return $this->client[$server->id()];
     }
 
-    // $clientBuilder = ClientBuilder::create(
-    //   $server->getHost(),
-    //   $server->getSecret()
-    // );
-
     $client = new Client([
       'host' => $server->getHost(),
       'app-search' => [

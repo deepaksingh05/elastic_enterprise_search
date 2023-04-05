@@ -22,10 +22,20 @@ This module allows Drupal to connect with elastic enterprise search. [Elastic Ap
 
 - Search API
 - Elastic Enterprise Search PHP SDK
+- Search UI app (https://docs.elastic.co/search-ui/tutorials/app-search)
 
 This module uses [https://github.com/elastic/enterprise-search-php](https://github.com/elastic/enterprise-search-php) PHP SDK to do all the operations with Elastic Enterprise search.
 
 ## Installation
+1. Use composer for getting all the module dependencies
+2. Enable module
+3. Go to Configuration -> Search and metadata -> Elastic AppSearch
+4. Add Engine by giving the Appsearch server credentials and enable the server
+5. Add Engine by giving the engine details and content types you need to index. Make sure that the machine name should match the engiine name created on Appsearch.
+6. Add Schema by selecting the fields you want to index and select the field type.
+7. Click on the newly created engine and Click on index now to index all the documents
+8. Go to Configuration -> Search and metadata -> Search UI and create a new search UI entity.
+7. Now you will have a searc block available in block configuration which can be enabled on any page.
 
 ## Features
 
@@ -41,3 +51,12 @@ This module uses [https://github.com/elastic/enterprise-search-php](https://gith
 ## Limitation
 
 Elastic Enterprise Search provides the ability to index a maximum of 64 fields in each document. There is no option to delete the previously indexed field. You have to delete the complete engine and recreate the new one with the new schema
+
+
+## UI or App changes
+To make any changes to the Search UI App
+1. update the enterprise_search/modules/appsearch/search-ui/src/App.tsx file and rebuild the app.
+2. Once the app is built you will need to copy the main.XXXXXXXXX.js file generated to enterprise_search/modules/appsearch/js directory and rename it to appsearch.js
+3. copy the main.XXXXXXXXX.css file generated to enterprise_search/modules/appsearch/js directory and rename it to appsearch.css
+4. Clear cache and verify the FE.
+
