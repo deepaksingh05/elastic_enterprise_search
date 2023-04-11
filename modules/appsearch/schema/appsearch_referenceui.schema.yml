@@ -38,6 +38,17 @@ appsearch.apsearch_referenceui.*:
       type: sequence
       label: 'Used to display result sorting options, ascending and descending.'
 
+    fields_sort_table:
+      type: sequence
+      label: 'Used to store sorting options with their format and status'
+      mapping:
+        enable:
+          type: boolean
+        rawformat:
+          type: string
+        snippetformat:
+          type: string
+
     uuid:
       type: string
 

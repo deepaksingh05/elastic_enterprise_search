@@ -35,6 +35,7 @@ use Drupal\Core\Config\Entity\ConfigEntityBase;
  *     "fields_filter_searchable" = "fields_filter_searchable",
  *     "fields_filter_disjunctive" = "fields_filter_disjunctive",
  *     "fields_sort" = "fields_sort",
+ *     "fields_sort_table" = "fields_sort_table",
  *   },
  *   config_export = {
  *     "id",
@@ -47,6 +48,7 @@ use Drupal\Core\Config\Entity\ConfigEntityBase;
  *     "fields_filter_searchable",
  *     "fields_filter_disjunctive",
  *     "fields_sort",
+ *     "fields_sort_table",
  *   },
  *   links = {
  *     "canonical" = "/admin/config/search/enterprise-search/appsearch/referenceui/{appsearch_referenceui}",
@@ -123,6 +125,13 @@ class ReferenceUI extends ConfigEntityBase implements ReferenceUIInterface {
   protected $fields_sort;
 
   /**
+   * The Search ui fields with their format and status
+   *
+   * @var sequence
+   */
+  protected $fields_sort_table;
+
+  /**
    * {@inheritdoc}
    */
   public function getEngine() {
@@ -162,6 +171,13 @@ class ReferenceUI extends ConfigEntityBase implements ReferenceUIInterface {
    */
   public function getFieldsSort() {
     return $this->fields_sort;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getFieldSortTable() {
+    return $this->fields_sort_table;
   }
 
   /**

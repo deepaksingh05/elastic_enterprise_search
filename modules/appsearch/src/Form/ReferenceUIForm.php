@@ -21,6 +21,8 @@ class ReferenceUIForm extends EntityForm {
 
     $appsearch_referenceui = $this->entity;
 
+    // dump($appsearch_referenceui->getFieldSortTable()[0]["data"]["enable"]["data"]);
+    // kint($appsearch_referenceui->getFieldSortTable());
     $form['label'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Label'),
@@ -145,6 +147,85 @@ class ReferenceUIForm extends EntityForm {
       ],
     ];
 
+    $table_header = [
+      'sort_field' => t('Sort Field'),
+      'enable' => t('Enable'),
+      'format' => [
+        'data' => t('Format'),
+        'colspan' => 2,
+      ],
+    ];
+
+    $options = $this->getEngineSchema($engine_value);
+
+    $rows = [];
+    foreach($options as $key => $value){
+      $rows[] = [
+        'data' => [
+          'sort_field' => [
+            'data' => $value,
+            'class' => 'sort_field',
+        ],
+        'enable' => [
+          'data' => [
+            '#type' => 'checkbox',
+            '#name' => 'fields_sort_default[' . $key . ']',
+            '#default_value' => TRUE,
+          ],
+          'class' => 'field-default',
+        ],
+        'rawformat' => [
+          'data' => [
+            '#type' => 'radio',
+            '#title' => $this->t('Raw'),
+            '#name' => 'fields_format[' . $key . ']',
+            '#default_value' => 'raw',
+            '#return_value' => 'true',
+          ],
+          '#suffix' => $this->t('Raw'),
+          '#prefix' => '<div class="radio-format">',
+        ],
+        'snippetformat' => [
+          'data' => [
+            '#type' => 'radio',
+            '#title' => $this->t('Snippet'),
+            '#name' => 'fields_format[' . $key . ']',
+            '#default_value' => 'snippet',
+            '#return_value' => 'true',
+          ],
+          '#suffix' => $this->t('Snippet'),
+          '#prefix' => '</div><div class="radio-format">',
+        ],
+      ],
+      'class' => 'draggable',
+      ];
+    }
+    // kint($rows);
+
+    $form['settings']['fields_sort_table'] = [
+      '#type' => 'table',
+      '#header' => $table_header,
+      '#rows' => $rows,
+      // '#default_value' => $appsearch_referenceui->getFieldSortTable(),
+      '#attributes' => [
+        'id' => 'form_schema_sort_table',
+      ],
+      // '#value_callback' => 'getFieldsSortTableValues',
+      // '#value' => $appsearch_referenceui->getFieldSortTable(),
+    ];
+
+    function getFieldsSortTableValues($element, &$input, &$form_state) {
+      $values = [];
+      foreach ($form_state->getValue('fields_sort_table') as $row) {
+        $key = $row['field_name']['data'];
+        $values[$key] = [
+          'enable' => $row['enable']['data']['#value'],
+          'format' => $row['rawformat']['data']['#checked'] ? 'raw' : 'snippet',
+        ];
+      }
+      return $values;
+    }
+
     $form['settings']['field_url'] = [
       '#type' => 'select',
       '#title' => $this->t('Select Url Field'),
@@ -237,6 +318,10 @@ class ReferenceUIForm extends EntityForm {
   public function save(array $form, FormStateInterface $form_state) {
 
     $appsearch_referenceui = $this->entity;
+    // dump($form_state['complete_form']['#ajax']['callback'][0]->getEntity());
+    kint($form_state->getValues());
+    exit();
+    // dump($appsearch_referenceui);exit();
 
     $status = $appsearch_referenceui->save();
     $cid = $appsearch_referenceui->id() . $appsearch_referenceui->getEngine();
