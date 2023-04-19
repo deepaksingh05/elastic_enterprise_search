@@ -1,0 +1,7 @@
+name: 'appsearch'
+type: module
+description: 'This module implements site search using elastic enterprise searchs appsearch'
+core_version_requirement: ^9 || ^10
+package: 'Enterprise Search'
+dependencies:
+  - "drupal:pathauto"

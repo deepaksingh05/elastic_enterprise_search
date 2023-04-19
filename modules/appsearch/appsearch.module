@@ -1,0 +1,105 @@
+<?php
+
+/**
+ * @file
+ * Contains appsearch.module.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\appsearch\Entity\Server;
+use Drupal\Core\Render\Element;
+use Drupal\Core\Url;
+
+/*
+ * Load all theme functions.
+ */
+require_once __DIR__ . '/appsearch.theme.inc';
+
+/**
+ * Implements hook_help().
+ */
+function appsearch_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    // Main module help for the appsearch module.
+    case 'help.page.appsearch':
+      $output = '';
+      $output .= '<h3>' . t('About') . '</h3>';
+      $output .= '<p>' . t('Drupal module to interact with elastic app search.') . '</p>';
+      return $output;
+
+    default:
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function appsearch_theme() {
+  return [
+    'appsearch_admin_fields_table' => [
+      'render element' => 'element',
+    ],
+    'engine' => [
+      'variables' => [
+        'data' => NULL,
+        'engine' => NULL,
+        'server_count' => NULL,
+        'server_count_error' => NULL,
+        'index_process' => NULL,
+        'description' => NULL,
+        'table' => NULL,
+        'form' => NULL
+      ],
+    ],
+    'server' => [
+      'variables' => [
+        'data' => NULL,
+        'server' => NULL,
+        'engines' => NULL,
+        'description' => NULL,
+        'table' => NULL,
+        'form' => NULL
+      ],
+    ],
+    'searchui_block' => [
+      'variables' => [
+        'content' => NULL,
+        'engine' => NULL,
+        'fields' => NULL
+      ],
+      'render element' => 'children',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_node_update().
+ */
+function appsearch_node_insert(Drupal\node\NodeInterface $node) {
+  if ($node->isPublished()) {
+    // Generate alias before indexing as alias will not be available.
+    \Drupal::service('pathauto.generator')->updateEntityAlias($node, 'insert');
+    \Drupal::service('appsearch.entity.tracking_manager')->trackerInsertNode($node);
+  }
+}
+
+/**
+ * Implements hook_node_update().
+ */
+function appsearch_node_update(Drupal\node\NodeInterface $node) {
+
+  if ($node->original->status->getString() === "1" && $node->status->getString() !== "1") {
+    \Drupal::service('appsearch.entity.tracking_manager')->trackerDeleteNode($node);
+  }
+
+  if ($node->status->getString() === "1") {
+    \Drupal::service('appsearch.entity.tracking_manager')->trackerUpdateNode($node);
+  }
+}
+
+/**
+ * Implements hook_node_delete().
+ */
+function appsearch_node_delete(Drupal\node\NodeInterface $node) {
+  \Drupal::service('appsearch.entity.tracking_manager')->trackerDeleteNode($node);
+}

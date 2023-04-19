@@ -1,0 +1,21 @@
+appsearch.appsearch_form:
+  title: 'Appsearch Settings'
+  route_name: appsearch.appsearch_form
+  description: 'Configure appsearch credentials and basic settings.'
+  parent: system.admin_config_system
+  weight: 99
+
+appsearch.overview:
+  title: Elastic AppSearch
+  description: 'Create and index elastic app serach engine document.'
+  route_name: entity.appsearch_server.collection
+  parent: system.admin_config_search
+
+
+# Search ui menu items definition
+entity.appsearch_referenceui.collection:
+  title: 'Search ui'
+  route_name: entity.appsearch_referenceui.collection
+  description: 'List Search ui (bundles)'
+  parent: system.admin_config_search
+  weight: 99

@@ -1,0 +1,343 @@
+<?php
+
+namespace Drupal\appsearch\Entity;
+
+use Drupal\Core\Config\Entity\ConfigEntityBase;
+use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\appsearch\Utility\Database;
+use Drupal\appsearch\Utility\BatchHelper;
+use Drupal\appsearch\Entity\EngineInterface;
+use Elastic\EnterpriseSearch\AppSearch\Request;
+use Elastic\EnterpriseSearch\AppSearch\Schema;
+
+
+/**
+ * Defines the Engine entity.
+ *
+ * @ConfigEntityType(
+ *   id = "appsearch_engine",
+ *   label = @Translation("Engine"),
+ *   handlers = {
+ *     "view_builder" = "Drupal\Core\Entity\EntityViewBuilder",
+ *     "list_builder" = "Drupal\appsearch\EngineListBuilder",
+ *     "form" = {
+ *       "add" = "Drupal\appsearch\Form\EngineForm",
+ *       "edit" = "Drupal\appsearch\Form\EngineForm",
+ *       "delete" = "Drupal\appsearch\Form\EngineDeleteForm",
+ *       "schema" = "Drupal\appsearch\Form\FieldSchemaForm",
+ *       "reindex" = "Drupal\appsearch\Form\EngineReindexConfirmForm",
+ *       "clear" = "Drupal\appsearch\Form\EngineClearIndexConfirmForm",
+ *       "wipe_all" = "Drupal\appsearch\Form\EngineWipeAllConfirmForm",
+ *     },
+ *     "route_provider" = {
+ *       "html" = "Drupal\appsearch\EngineHtmlRouteProvider",
+ *     },
+ *   },
+ *   config_prefix = "appsearch_engine",
+ *   admin_permission = "administer site configuration",
+ *   entity_keys = {
+ *     "id" = "id",
+ *     "label" = "label",
+ *     "uuid" = "uuid",
+ *     "language" = "language",
+ *     "server" = "server",
+ *     "datasources" = "datasources",
+ *     "schema" = "schema",
+ *     "status" = "status",
+ *   },
+ *   config_export = {
+ *     "id",
+ *     "label",
+ *     "uuid",
+ *     "language",
+ *     "server",
+ *     "datasources",
+ *     "schema",
+ *     "status",
+ *   },
+ *   links = {
+ *     "canonical" = "/admin/config/search/enterprise-search/appsearch/engine/{appsearch_engine}",
+ *     "schema" = "/admin/config/search/enterprise-search/appsearch/engine/{appsearch_engine}/schema",
+ *     "sync" = "/admin/config/search/enterprise-search/appsearch/engine/{appsearch_engine}/sync",
+ *     "add-form" = "/admin/config/search/enterprise-search/appsearch/engine/add",
+ *     "edit-form" = "/admin/config/search/enterprise-search/appsearch/engine/{appsearch_engine}/edit",
+ *     "delete-form" = "/admin/config/search/enterprise-search/appsearch/engine/{appsearch_engine}/delete",
+ *     "collection" = "/admin/config/search/enterprise-search/appsearch/engine"
+ *   }
+ * )
+ */
+class Engine extends ConfigEntityBase implements EngineInterface{
+
+  /**
+   * The Engine ID.
+   *
+   * @var string
+   */
+  protected $id;
+
+  /**
+   * The Engine label.
+   *
+   * @var string
+   */
+  protected $label;
+
+  /**
+   * The Engine language.
+   *
+   * @var string
+   */
+  protected $language;
+
+  /**
+   * The Engine Server refrence.
+   *
+   * @var string
+   */
+  protected $server;
+
+  /**
+   * The Engine datasources refrence.
+   *
+   * @var string
+   */
+  protected $datasources;
+
+  /**
+   * The Engine datasources field schema.
+   *
+   * @var string
+   */
+  protected $schema;
+
+  /**
+   * The Engine status.
+   *
+   * @var bool
+   */
+  protected $status;
+
+  /**
+   * Elastic appsearch client.
+   *
+   * @var Drupal\appsearch\ElasticSearchInterface
+   */
+  protected $client;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected $trackerInstance;
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getLanguage() {
+    return $this->language;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getServer() {
+    return $this->server;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function datasources() {
+    return $this->datasources;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getServerInstance() {
+    return \Drupal::entityTypeManager()
+      ->getStorage('appsearch_server')
+      ->load($this->getServer());
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getClient() {
+    if ($_server = $this->getServerInstance()) {
+      return $_server->getClient();
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getFields() {
+    $collection = [];
+    if (!empty($this->datasources())) {
+      foreach ($this->datasources() as $bundle) {
+        $entityFieldManager = \Drupal::service('entity_field.manager');
+        $fields = $entityFieldManager->getFieldDefinitions('node', $bundle);
+        foreach ($fields as $key => $field) {
+          if (!isset($collection[$key])) {
+            $collection[$key]['field'] = $field;
+          }
+          $collection[$key]['appears_in'][] = $bundle;
+        }
+      }
+    }
+
+    return $collection;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function supportedtypes() {
+    return [
+      'text' => 'Text',
+      'number' => 'Number',
+      'date' => 'Date',
+      'geolocation' => 'Geolocation'
+    ];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setSchema($settings) {
+    $this->schema = $settings;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getEngineFields($keysonly = FALSE) {
+    $collection = [];
+    if (!empty($this->schema)) {
+      foreach ($this->schema as $schema) {
+        if ($keysonly) {
+          $collection[] = $schema['field_id'];
+        }
+        else {
+          $collection[$schema['field_id']] = $schema;
+        }
+
+      }
+    }
+    return $collection;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getSchema() {
+    return $this->schema;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getStatus() {
+    return $this->status;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function info() {
+    $elasticlient = $this->getClient();
+
+    if (!$elasticlient) {
+      return;
+    }
+    $engine = $elasticlient->getEngine(new Request\GetEngine($this->id()));
+
+    if ($engine) {
+      return $engine->asArray();
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function preSave(EntityStorageInterface $storage) {
+    if ($this->isNew()) {
+      try {
+        $engine = $this->getClient()->getEngine(new Request\GetEngine($this->id()));
+        $engine = $engine->asArray();
+        // $this->getClient()->createEngine($this->id(), $this->getLanguage());
+      }
+      catch (\Exception $e) {
+        \Drupal::logger('appsearch')->notice('Engine already exists on remote server - ' . $this->id());
+      }
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getTrackerInstance() {
+    $this->trackerInstance = \Drupal::service('appsearch.tracker')->getInstance($this);
+    return $this->trackerInstance;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getIndexItemsCount() {
+    return Database::getNodeCount($this->datasources());
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setItemsTrackable() {
+    $nodes = Database::getNodes($this->datasources());
+    $this->getTrackerInstance()->trackAllItemsDeleted();
+    $this->getTrackerInstance()->trackItemsInserted($nodes);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function indexDocuments(array $documents) {
+    $indexable_docs = [];
+    $path = \Drupal::request()->getHost();
+    \Drupal::logger('appsearch')->notice('Indexed ' . $this->id() . ' from ' . $path);
+    foreach($documents as $document){
+      $doc = new Schema\Document($document['id']);
+      unset($document['id']);
+      foreach($document as $key => $value) {
+        $doc->$key = $value;
+      }
+      array_push($indexable_docs, $doc);
+      unset($doc);
+    }
+    $this->getClient()->indexDocuments(new Request\IndexDocuments($this->id(), $indexable_docs));
+    return 0;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function listDocuments() {
+    return $this->getClient()->listDocuments(new Request\ListDocuments($this->id()));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function deleteDocuments($documents) {
+    return $this->getClient()->deleteDocuments(new Request\DeleteDocuments($this->id(), $documents));
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function performTasks($tasks) {
+
+    BatchHelper::setup($this, $tasks, ['limit' => 100, 'batch_size' => 100]);
+
+  }
+
+}

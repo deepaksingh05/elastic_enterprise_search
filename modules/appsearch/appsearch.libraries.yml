@@ -1,0 +1,14 @@
+appsearch-library:
+  js:
+    js/appsearch.js: {}
+    js/general-fix.js: {}
+  css:
+    component:
+      css/appsearch.css: {}
+      https://maxcdn.bootstrapcdn.com/font-awesome/4.2.0/css/font-awesome.min.css: {type: external}
+      css/general-fix.css: {}
+  dependencies:
+    - core/drupal.ajax
+    - core/jquery #Just to be safe
+    - core/drupal.dialog.ajax #Required for dialogs
+    - core/jquery.form #If you also want to use Ajax for form operations

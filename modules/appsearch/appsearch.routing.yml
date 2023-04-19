@@ -1,0 +1,119 @@
+appsearch.appsearch_form:
+  path: '/admin/config/enterprise-search/appsearch/settings'
+  defaults:
+    _form: '\Drupal\appsearch\Form\AppsearchForm'
+    _title: 'AppsearchForm'
+  requirements:
+    _permission: 'appsearch'
+  options:
+    _admin_route: TRUE
+
+appsearch.overview:
+  path: '/admin/config/search/enterprise-search/appsearch'
+  defaults:
+    _title: 'Elastic AppSearch'
+    _entity_list: 'appsearch_server'
+  requirements:
+    _permission: 'appsearch'
+
+appsearch.appsearch_engine.canonical:
+  path: '/admin/config/search/enterprise-search/appsearch/engine/{appsearch_engine}'
+  defaults:
+    _controller: '\Drupal\appsearch\Controller\EngineController::page'
+    _title_callback: '\Drupal\appsearch\Controller\EngineController::pageTitle'
+  requirements:
+    _permission: 'appsearch'
+  options:
+    parameters:
+      appsearch_engine:
+        type: 'entity:appsearch_engine'
+        with_config_overrides: TRUE
+
+entity.appsearch_engine.schema:
+  path: '/admin/config/search/enterprise-search/appsearch/engine/{appsearch_engine}/schema'
+  options:
+    parameters:
+      appsearch_engine:
+        tempstore: TRUE
+        type: 'entity:appsearch_engine'
+  defaults:
+    _entity_form: 'appsearch_engine.schema'
+  requirements:
+    _permission: 'appsearch'
+
+entity.appsearch_engine.reindex:
+  path: '/admin/config/search/enterprise-search/appsearch/engine/{appsearch_engine}/reindex'
+  defaults:
+    _entity_form: 'appsearch_engine.reindex'
+  requirements:
+    _permission: 'appsearch'
+  options:
+    parameters:
+      engine:
+        with_config_overrides: TRUE
+
+entity.appsearch_engine.clear:
+  path: '/admin/config/search/enterprise-search/appsearch/engine/{appsearch_engine}/clear'
+  defaults:
+    _entity_form: 'appsearch_engine.clear'
+  requirements:
+    _permission: 'appsearch'
+  options:
+    parameters:
+      appsearch_engine:
+        with_config_overrides: TRUE
+
+entity.appsearch_engine.wipe_all:
+  path: '/admin/config/search/enterprise-search/appsearch/engine/{appsearch_engine}/wipe_all'
+  defaults:
+    _entity_form: 'appsearch_engine.wipe_all'
+  requirements:
+    _permission: 'appsearch'
+  options:
+    parameters:
+      appsearch_engine:
+        with_config_overrides: TRUE
+
+appsearch.engine_status_form:
+  path: '/appsearch/form/engine_status'
+  defaults:
+    _form: '\Drupal\appsearch\Form\EngineStatusForm'
+    _title: 'EngineStatusForm'
+  requirements:
+    _access: 'appsearch'
+
+appsearch.appsearch_server.canonical:
+  path: '/admin/config/search/enterprise-search/appsearch/server/{appsearch_server}'
+  defaults:
+    _controller: '\Drupal\appsearch\Controller\ServerController::page'
+    _title_callback: '\Drupal\appsearch\Controller\ServerController::pageTitle'
+  requirements:
+    _permission: 'appsearch'
+  options:
+    parameters:
+      appsearch_engine:
+        type: 'entity:appsearch_server'
+        with_config_overrides: TRUE
+
+appsearch.appsearch_server.engine_schema:
+  path: '/admin/config/search/enterprise-search/appsearch/server/{appsearch_engine}/schema'
+  defaults:
+    _controller: '\Drupal\appsearch\Controller\ServerController::schema'
+  requirements:
+    _permission: 'appsearch'
+  options:
+    parameters:
+      appsearch_engine:
+        with_config_overrides: TRUE
+
+entity.appsearch_engine.sync:
+  path: '/admin/config/search/enterprise-search/appsearch/engine/{appsearch_engine}/sync'
+  defaults:
+    _form: '\Drupal\appsearch\Form\SyncEngineConfirmForm'
+    _title: 'Sync Engine Confirmation'
+  requirements:
+    _permission: 'appsearch'
+  options:
+    parameters:
+      appsearch_engine:
+        with_config_overrides: TRUE

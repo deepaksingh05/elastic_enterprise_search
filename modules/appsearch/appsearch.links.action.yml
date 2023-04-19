@@ -1,0 +1,17 @@
+entity.appsearch_server.add_form:
+  route_name: entity.appsearch_server.add_form
+  title: 'Add Server'
+  appears_on:
+    - entity.appsearch_server.collection
+    - entity.appsearch_engine.collection
+entity.engine.add_form:
+  route_name: entity.appsearch_engine.add_form
+  title: 'Add Engine'
+  appears_on:
+    - entity.appsearch_engine.collection
+    - entity.appsearch_server.collection
+entity.appsearch_referenceui.add_form:
+  route_name: entity.appsearch_referenceui.add_form
+  title: 'Add Search UI'
+  appears_on:
+    - entity.appsearch_referenceui.collection

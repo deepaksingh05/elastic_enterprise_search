@@ -1,0 +1,5 @@
+name: 'enterprise_search'
+type: module
+description: 'Enterprise Search module to interact with elastic enterprise search.'
+core_version_requirement: ^9 || ^10
+package: 'Enterprise Search'
