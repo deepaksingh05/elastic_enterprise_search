@@ -5,24 +5,24 @@ namespace Drupal\appsearch\Entity;
 use Drupal\Core\Config\Entity\ConfigEntityBase;
 
 /**
- * Defines the Search ui entity.
+ * Defines the Search Ui entity.
  *
  * @ConfigEntityType(
- *   id = "appsearch_referenceui",
- *   label = @Translation("Search ui"),
+ *   id = "appsearch_searchui",
+ *   label = @Translation("Search Ui"),
  *   handlers = {
  *     "view_builder" = "Drupal\Core\Entity\EntityViewBuilder",
- *     "list_builder" = "Drupal\appsearch\ReferenceUIListBuilder",
+ *     "list_builder" = "Drupal\appsearch\SearchUiListBuilder",
  *     "form" = {
- *       "add" = "Drupal\appsearch\Form\ReferenceUIForm",
- *       "edit" = "Drupal\appsearch\Form\ReferenceUIForm",
- *       "delete" = "Drupal\appsearch\Form\ReferenceUIDeleteForm"
+ *       "add" = "Drupal\appsearch\Form\SearchUiForm",
+ *       "edit" = "Drupal\appsearch\Form\SearchUiForm",
+ *       "delete" = "Drupal\appsearch\Form\SearchUiDeleteForm"
  *     },
  *     "route_provider" = {
- *       "html" = "Drupal\appsearch\ReferenceUIHtmlRouteProvider",
+ *       "html" = "Drupal\appsearch\SearchUiHtmlRouteProvider",
  *     },
  *   },
- *   config_prefix = "appsearch_referenceui",
+ *   config_prefix = "appsearch_searchui",
  *   admin_permission = "administer site configuration",
  *   entity_keys = {
  *     "id" = "id",
@@ -49,53 +49,53 @@ use Drupal\Core\Config\Entity\ConfigEntityBase;
  *     "fields_sort",
  *   },
  *   links = {
- *     "canonical" = "/admin/config/search/enterprise-search/appsearch/referenceui/{appsearch_referenceui}",
- *     "add-form" = "/admin/config/search/enterprise-search/appsearch/referenceui/add",
- *     "edit-form" = "/admin/config/search/enterprise-search/appsearch/referenceui/{appsearch_referenceui}/edit",
- *     "delete-form" = "/admin/config/search/enterprise-search/appsearch/referenceui/{appsearch_referenceui}/delete",
- *     "collection" = "/admin/config/search/enterprise-search/appsearch/referenceui"
+ *     "canonical" = "/admin/config/search/enterprise-search/appsearch/searchui/{appsearch_searchui}",
+ *     "add-form" = "/admin/config/search/enterprise-search/appsearch/searchui/add",
+ *     "edit-form" = "/admin/config/search/enterprise-search/appsearch/searchui/{appsearch_searchui}/edit",
+ *     "delete-form" = "/admin/config/search/enterprise-search/appsearch/searchui/{appsearch_searchui}/delete",
+ *     "collection" = "/admin/config/search/enterprise-search/appsearch/searchui"
  *   }
  * )
  */
-class ReferenceUI extends ConfigEntityBase implements ReferenceUIInterface {
+class SearchUi extends ConfigEntityBase implements SearchUiInterface {
 
   /**
-   * The Search ui ID.
+   * The Search Ui ID.
    *
    * @var string
    */
   protected $id;
 
   /**
-   * The Search ui label.
+   * The Search Ui label.
    *
    * @var string
    */
   protected $label;
 
   /**
-   * The Search ui engine.
+   * The Search Ui engine.
    *
    * @var string
    */
   protected $engine;
 
   /**
-   * The Search ui field title.
+   * The Search Ui field title.
    *
    * @var string
    */
   protected $field_title;
 
   /**
-   * The Search ui field url.
+   * The Search Ui field url.
    *
    * @var string
    */
   protected $field_url;
 
   /**
-   * The Search ui field filters.
+   * The Search Ui field filters.
    *
    * @var sequence
    */
@@ -109,14 +109,14 @@ class ReferenceUI extends ConfigEntityBase implements ReferenceUIInterface {
   protected $fields_filter_searchable;
 
   /**
-   * The Search ui field filters.
+   * The Search Ui field filters.
    *
    * @var sequence
    */
   protected $fields_filter_disjunctive;
 
   /**
-   * The Search ui fields sort.
+   * The Search Ui fields sort.
    *
    * @var sequence
    */

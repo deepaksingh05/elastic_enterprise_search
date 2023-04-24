@@ -12,10 +12,10 @@ appsearch.overview:
   parent: system.admin_config_search
 
 
-# Search ui menu items definition
-entity.appsearch_referenceui.collection:
-  title: 'Search ui'
-  route_name: entity.appsearch_referenceui.collection
-  description: 'List Search ui (bundles)'
+# Search Ui menu items definition
+entity.appsearch_searchui.collection:
+  title: 'Search Ui'
+  route_name: entity.appsearch_searchui.collection
+  description: 'List Search Ui (bundles)'
   parent: system.admin_config_search
   weight: 99

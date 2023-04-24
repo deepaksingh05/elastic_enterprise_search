@@ -5,9 +5,9 @@ namespace Drupal\appsearch\Entity;
 use Drupal\Core\Config\Entity\ConfigEntityInterface;
 
 /**
- * Provides an interface for defining Search ui entities.
+ * Provides an interface for defining Search Ui entities.
  */
-interface ReferenceUIInterface extends ConfigEntityInterface {
+interface SearchUiInterface extends ConfigEntityInterface {
 
   // Add get/set methods for your configuration properties here.
 }

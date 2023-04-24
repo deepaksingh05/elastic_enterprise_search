@@ -7,9 +7,9 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 
 /**
- * Builds the form to delete Search ui entities.
+ * Builds the form to delete Search Ui entities.
  */
-class ReferenceUIDeleteForm extends EntityConfirmFormBase {
+class SearchUiDeleteForm extends EntityConfirmFormBase {
 
   /**
    * {@inheritdoc}
@@ -22,7 +22,7 @@ class ReferenceUIDeleteForm extends EntityConfirmFormBase {
    * {@inheritdoc}
    */
   public function getCancelUrl() {
-    return new Url('entity.appsearch_referenceui.collection');
+    return new Url('entity.appsearch_searchui.collection');
   }
 
   /**

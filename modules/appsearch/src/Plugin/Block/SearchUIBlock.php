@@ -4,18 +4,17 @@ namespace Drupal\appsearch\Plugin\Block;
 
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\appsearch\Utility\Database;
 use Drupal\Core\Cache\Cache;
 
 /**
- * Provides a 'SearchUIBlock' block.
+ * Provides a 'SearchUiBlock' block.
  *
  * @Block(
  *  id = "searchui_block",
  *  admin_label = @Translation("AppSearch UI Block"),
  * )
  */
-class SearchUIBlock extends BlockBase {
+class SearchUiBlock extends BlockBase {
 
   /**
    * {@inheritdoc}
@@ -45,7 +44,7 @@ class SearchUIBlock extends BlockBase {
    */
   public function getSearchUiSettings() {
     $collection = [];
-    $uis = \Drupal::entityTypeManager()->getStorage('appsearch_referenceui')->loadMultiple();
+    $uis = \Drupal::entityTypeManager()->getStorage('appsearch_searchui')->loadMultiple();
     foreach ($uis as $ui) {
       $engine = $ui->getEngineInstance();
       if ($engine) {
@@ -113,17 +112,17 @@ class SearchUIBlock extends BlockBase {
   public function buildEngineJson($reference_ui_config_name) {
     $data = NULL;
     if (!empty($reference_ui_config_name)) {
-      $this->referenceui = \Drupal::entityTypeManager()
-        ->getStorage('appsearch_referenceui')
+      $this->searchui = \Drupal::entityTypeManager()
+        ->getStorage('appsearch_searchui')
         ->load($reference_ui_config_name);
-      $cid = $this->referenceui->id() . $this->referenceui->getEngine();
+      $cid = $this->searchui->id() . $this->searchui->getEngine();
       $cache = \Drupal::cache()->get($cid);
       // Load from cache if available.
       if (isset($cache->data) && $cache->data !== NULL) {
         $data = $cache->data;
       }
       else {
-        $this->engine = $this->referenceui->getEngineInstance();
+        $this->engine = $this->searchui->getEngineInstance();
         $this->server = $this->engine->getServerInstance();
         $data = $this->renderEngineJson();
         // Set cache for future requests.
@@ -131,7 +130,7 @@ class SearchUIBlock extends BlockBase {
           $cid,
           $data,
           Cache::PERMANENT,
-          $this->referenceui->getCacheTags()
+          $this->searchui->getCacheTags()
         );
       }
     }
@@ -145,15 +144,15 @@ class SearchUIBlock extends BlockBase {
     $engine_fields = $this->engine->getEngineFields();
     $engine_fields_key = $this->engine->getEngineFields(TRUE);
     $field_facets = $field_sort = [];
-    $sorts = $this->referenceui->getFieldsSort();
-    $searchables = $this->referenceui->getFieldsFilterSearchable();
+    $sorts = $this->searchui->getFieldsSort();
+    $searchables = $this->searchui->getFieldsFilterSearchable();
     foreach ($sorts as $sort) {
       $field_sort[] = [
         'title' => $engine_fields[$sort]['label'],
         'field' => $sort
       ];
     }
-    $facets = $this->referenceui->getFieldsFilter();
+    $facets = $this->searchui->getFieldsFilter();
     foreach ($facets as $facet) {
       $field_facets[] = [
         'title' => $engine_fields[$facet]['label'],
@@ -161,7 +160,7 @@ class SearchUIBlock extends BlockBase {
         'isFilterable' => (array_key_exists($facet, $searchables) && $searchables[$facet] != '0') ? TRUE : FALSE
       ];
     }
-    $disjunctives = $this->referenceui->getFieldsFilterDisjunctive();
+    $disjunctives = $this->searchui->getFieldsFilterDisjunctive();
     return [
       'json' => [
         'engineName' => $this->engine->id(),
@@ -171,9 +170,9 @@ class SearchUIBlock extends BlockBase {
         'sortFields' => $field_sort,
         'facets' => $field_facets,
         'disjunctive' => array_keys($disjunctives),
-        'titleField' => $this->referenceui->getFieldTitle(),
-        'urlField' => $this->referenceui->getFieldUrl(),
-        '_ctags' => $this->referenceui->getCacheTags(),
+        'titleField' => $this->searchui->getFieldTitle(),
+        'urlField' => $this->searchui->getFieldUrl(),
+        '_ctags' => $this->searchui->getCacheTags(),
         'searchables' => $searchables
       ]
     ];

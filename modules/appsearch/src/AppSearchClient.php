@@ -16,7 +16,7 @@ use Elastic\EnterpriseSearch\AppSearch\Request;
 /**
  * Class AppSearchClient.
  */
-class AppsearchClient implements AppsearchClientInterface {
+class AppSearchClient implements AppsearchClientInterface {
 
   use LoggerChannelTrait;
   use MessengerTrait;

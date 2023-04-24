@@ -5,11 +5,8 @@
  * Contains theme preprocessors.
  */
 
-use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\appsearch\Entity\Server;
 use Drupal\Core\Render\Element;
 use Drupal\Core\Url;
-use Drupal\appsearch\Utility\Common;
 use Drupal\Core\Link;
 use Drupal\Component\Serialization\Json;
 use Elastic\EnterpriseSearch\AppSearch\Request;
@@ -116,7 +113,7 @@ function template_preprocess_engine(array &$variables) {
   ];
 
   $url = Url::fromRoute(
-    'entity.appsearch_referenceui.collection',
+    'entity.appsearch_searchui.collection',
     ['appsearch_engine' => $engine->id()]
   );
   $rows[] = [

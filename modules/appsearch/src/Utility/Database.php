@@ -5,7 +5,6 @@ namespace Drupal\appsearch\Utility;
 use Drupal\node\Entity\Node;
 use Drupal\appsearch\Utility\Common;
 use Drupal\media\Entity\Media;
-use Drupal\file\Entity\File;
 use Drupal\image\Entity\ImageStyle;
 
 /**

@@ -6,15 +6,15 @@ use Drupal\Core\Config\Entity\ConfigEntityListBuilder;
 use Drupal\Core\Entity\EntityInterface;
 
 /**
- * Provides a listing of Search ui entities.
+ * Provides a listing of Search Ui entities.
  */
-class ReferenceUIListBuilder extends ConfigEntityListBuilder {
+class SearchUiListBuilder extends ConfigEntityListBuilder {
 
   /**
    * {@inheritdoc}
    */
   public function buildHeader() {
-    $header['label'] = $this->t('Search ui');
+    $header['label'] = $this->t('Search Ui');
     $header['id'] = $this->t('Machine name');
     $header['server'] = $this->t('Server');
     $header['engine'] = $this->t('Engine');

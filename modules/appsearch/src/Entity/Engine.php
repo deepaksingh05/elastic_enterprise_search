@@ -6,10 +6,8 @@ use Drupal\Core\Config\Entity\ConfigEntityBase;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\appsearch\Utility\Database;
 use Drupal\appsearch\Utility\BatchHelper;
-use Drupal\appsearch\Entity\EngineInterface;
 use Elastic\EnterpriseSearch\AppSearch\Request;
 use Elastic\EnterpriseSearch\AppSearch\Schema;
-
 
 /**
  * Defines the Engine entity.
@@ -66,7 +64,7 @@ use Elastic\EnterpriseSearch\AppSearch\Schema;
  *   }
  * )
  */
-class Engine extends ConfigEntityBase implements EngineInterface{
+class Engine extends ConfigEntityBase implements EngineInterface {
 
   /**
    * The Engine ID.

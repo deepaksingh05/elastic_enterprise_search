@@ -1,16 +1,17 @@
 {
-    "name": "drupal/enterprise-search",
+    "name": "drupal/elastic_enterprise_search",
     "type": "drupal-module",
-    "description": "Module to interact with elastic app search.",
+    "description": "Elastic Enterprise Search module to interact with elastic enterprise search using https://github.com/elastic/enterprise-search-php.",
     "keywords": [
     ],
-    "homepage": "https://github.com/gauravmehrasrijan/appsearch",
+    "homepage": "https://git.drupalcode.org/project/elastic_enterprise_search",
     "minimum-stability": "dev",
     "support": {
-        "issues": "https://github.com/gauravmehrasrijan/appsearch/issues",
-        "source": "https://github.com/gauravmehrasrijan/appsearch"
+        "issues": "https://www.drupal.org/project/issues/elastic_enterprise_search?categories=All",
+        "source": "https://git.drupalcode.org/project/elastic_enterprise_search"
     },
     "require": {
-        "elastic/enterprise-search": "^8.6"
+        "elastic/enterprise-search": "^8.6",
+        "guzzlehttp/guzzle": "^7.0"
     }
 }

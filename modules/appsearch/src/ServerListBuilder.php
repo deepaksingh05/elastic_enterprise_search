@@ -199,11 +199,11 @@ class ServerListBuilder extends ConfigEntityListBuilder {
           'entity.appsearch_engine.schema', $route_parameters),
       ];
 
-      $operations['referenceui'] = [
+      $operations['searchui'] = [
         'title' => $this->t('Search UI'),
         'weight' => 21,
         'url' => new Url(
-          'entity.appsearch_referenceui.collection', $route_parameters),
+          'entity.appsearch_searchui.collection', $route_parameters),
       ];
     }
 

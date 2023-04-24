@@ -2,10 +2,6 @@
 
 namespace Drupal\appsearch\Tracker;
 
-use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\NodeInterface;
-use Drupal\appsearch\Utility\Common;
-use Drupal\appsearch\Entity\Engine;
 use Drupal\appsearch\Utility\Database;
 
 /**

@@ -1,6 +1,6 @@
-appsearch.apsearch_referenceui.*:
+appsearch.apsearch_searchui.*:
   type: config_entity
-  label: 'Search ui config'
+  label: 'Search Ui config'
   mapping:
     id:
       type: string

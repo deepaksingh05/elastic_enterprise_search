@@ -10,8 +10,8 @@ entity.engine.add_form:
   appears_on:
     - entity.appsearch_engine.collection
     - entity.appsearch_server.collection
-entity.appsearch_referenceui.add_form:
-  route_name: entity.appsearch_referenceui.add_form
+entity.appsearch_searchui.add_form:
+  route_name: entity.appsearch_searchui.add_form
   title: 'Add Search UI'
   appears_on:
-    - entity.appsearch_referenceui.collection
+    - entity.appsearch_searchui.collection

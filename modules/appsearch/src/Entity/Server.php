@@ -193,6 +193,7 @@ class Server extends ConfigEntityBase implements ServerInterface {
     }
     catch (\Exception $e) {
       $is_available = FALSE;
+      dd($e);
       \Drupal::logger('appsearch')->notice('Unable to reach server - ' . $this->id());
     }
 
