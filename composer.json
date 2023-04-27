@@ -12,6 +12,6 @@
     },
     "require": {
         "elastic/enterprise-search": "^8.6",
-        "guzzlehttp/guzzle": "^7.0"
+        "php-http/guzzle6-adapter": "^2.0"
     }
 }

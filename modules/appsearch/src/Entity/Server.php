@@ -4,7 +4,7 @@ namespace Drupal\appsearch\Entity;
 
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Config\Entity\ConfigEntityBase;
-use Elastic\EnterpriseSearch\AppSearch\Request;
+use Elastic\EnterpriseSearch\AppSearch\Request\ListEngines;
 
 /**
  * Defines the Server entity.
@@ -32,9 +32,9 @@ use Elastic\EnterpriseSearch\AppSearch\Request;
  *     "uuid" = "uuid",
  *     "description" = "description",
  *     "host" = "host",
- *     "secret" = "secret",
+ *     "privateKey" = "privateKey",
+ *     "searchKey" = "searchKey",
  *     "status" = "status",
- *     "publicKey" = "publicKey",
  *   },
  *   config_export = {
  *     "id",
@@ -42,9 +42,9 @@ use Elastic\EnterpriseSearch\AppSearch\Request;
  *     "uuid",
  *     "description",
  *     "host",
- *     "secret",
+ *     "privateKey",
+ *     "searchKey",
  *     "status",
- *     "publicKey",
  *   },
  *   links = {
  *     "canonical" = "/admin/config/search/enterprise-search/appsearch/server/{appsearch_server}",
@@ -86,19 +86,18 @@ class Server extends ConfigEntityBase implements ServerInterface {
   protected $host;
 
   /**
-   * The Server secret.
+   * The Server private key.
    *
    * @var string
    */
-  protected $secret;
+  protected $privateKey;
 
   /**
-   * The Server publicKey.
+   * The Server search key.
    *
    * @var string
    */
-  protected $publicKey;
-
+  protected $searchKey;
 
   /**
    * The Server status.
@@ -106,11 +105,6 @@ class Server extends ConfigEntityBase implements ServerInterface {
    * @var bool
    */
   protected $status;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected $client;
 
   /**
    * {@inheritdoc}
@@ -136,15 +130,15 @@ class Server extends ConfigEntityBase implements ServerInterface {
   /**
    * {@inheritdoc}
    */
-  public function getSecret() {
-    return $this->secret;
+  public function getPrivateKey() {
+    return $this->privateKey;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getPublicKey() {
-    return $this->publicKey;
+  public function getSearchKey() {
+    return $this->searchKey;
   }
 
   /**
@@ -163,13 +157,14 @@ class Server extends ConfigEntityBase implements ServerInterface {
    * {@inheritdoc}
    */
   public function getClient() {
-    if (!empty($this->client[$this->id()])) {
-      return $this->client[$this->id()];
-    }
+    // if (!empty($this->client[$this->id()])) {
+    //   return $this->client[$this->id()];
+    // }
 
-    $this->client[$this->id()] = \Drupal::service('appsearch.client')
-      ->getInstance($this);
-    return $this->client[$this->id()];
+    // $this->client[$this->id()] = \Drupal::service('appsearch.client')
+    //   ->getInstance($this);
+    // return $this->client[$this->id()];
+    return \Drupal::service('appsearch.client')::getInstance($this);
   }
 
   /**
@@ -186,19 +181,16 @@ class Server extends ConfigEntityBase implements ServerInterface {
   public function isAvailable() {
     $is_available = TRUE;
     try {
-      $instance = $this->getClient();
-      if (!empty($instance)) {
-        $engines = $instance->listEngines(new Request\ListEngines());
-      }
+      \Drupal::service('appsearch.client')::connect(
+        $this->getHost(),
+        $this->getPrivateKey()
+      );
     }
     catch (\Exception $e) {
       $is_available = FALSE;
-      dd($e);
       \Drupal::logger('appsearch')->notice('Unable to reach server - ' . $this->id());
     }
-
     return $is_available;
-
   }
 
 }

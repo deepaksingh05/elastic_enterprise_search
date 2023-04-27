@@ -1,12 +1,12 @@
-appsearch.appsearch_form:
-  path: '/admin/config/enterprise-search/appsearch/settings'
-  defaults:
-    _form: '\Drupal\appsearch\Form\AppsearchForm'
-    _title: 'AppsearchForm'
-  requirements:
-    _permission: 'appsearch'
-  options:
-    _admin_route: TRUE
+# appsearch.appsearch_form:
+#   path: '/admin/config/enterprise-search/appsearch/settings'
+#   defaults:
+#     _form: '\Drupal\appsearch\Form\AppsearchForm'
+#     _title: 'AppsearchForm'
+#   requirements:
+#     _permission: 'appsearch'
+#   options:
+#     _admin_route: TRUE
 
 appsearch.overview:
   path: '/admin/config/search/enterprise-search/appsearch'

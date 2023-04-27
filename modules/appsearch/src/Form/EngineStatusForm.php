@@ -2,7 +2,6 @@
 
 namespace Drupal\appsearch\Form;
 
-use Drupal\node\Entity\Node;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -10,34 +9,9 @@ use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\appsearch\Entity\EngineInterface;
 
 /**
- * Class EngineStatusForm.
+ * Class EngineStatusForm for engine status form.
  */
 class EngineStatusForm extends FormBase {
-
-  /**
-   * Drupal\Core\Messenger\MessengerInterface definition.
-   *
-   * @var \Drupal\Core\Messenger\MessengerInterface
-   */
-  protected $messenger;
-
-  /**
-   * Constructs a new EngineStatusForm object.
-   */
-  public function __construct(
-    MessengerInterface $messenger
-  ) {
-    $this->messenger = $messenger;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container) {
-    return new static(
-      $container->get('messenger')
-    );
-  }
 
   /**
    * {@inheritdoc}
@@ -180,9 +154,7 @@ class EngineStatusForm extends FormBase {
         $engine->setItemsTrackable();
         // $engine->performTasks(['wipe_all']);
         break;
-
     }
-
   }
 
 }

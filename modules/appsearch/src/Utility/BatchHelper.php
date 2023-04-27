@@ -13,7 +13,7 @@ class BatchHelper {
 
   const DEFAULTS = [
     'batch_size' => NULL,
-    'limit' => -1
+    'limit' => -1,
   ];
 
   /**

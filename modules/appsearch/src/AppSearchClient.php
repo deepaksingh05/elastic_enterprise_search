@@ -2,98 +2,62 @@
 
 namespace Drupal\appsearch;
 
-use GuzzleHttp\ClientInterface;
-use Drupal\mysql\Driver\Database\mysql\Connection;
-use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelTrait;
 use Drupal\Core\Messenger\MessengerTrait;
-use GuzzleHttp\Exception\RequestException;
-use Drupal\appsearch\Entity\ServerInterface;
 use Elastic\EnterpriseSearch\Client;
-use Elastic\EnterpriseSearch\AppSearch\Request;
-
+use Elastic\EnterpriseSearch\AppSearch\Request\GetEngine;
 
 /**
- * Class AppSearchClient.
+ * AppSearchClient service to connect to AppSearch.
  */
-class AppSearchClient implements AppsearchClientInterface {
+class AppSearchClient implements AppSearchClientInterface {
 
   use LoggerChannelTrait;
   use MessengerTrait;
 
   /**
-   * GuzzleHttp\ClientInterface definition.
-   *
-   * @var \GuzzleHttp\ClientInterface
+   * @var array
    */
-  protected $httpClient;
-
-  /**
-   * The HTTP client to fetch the feed data with.
-   *
-   * @var \GuzzleHttp\Client
-   */
-  public $client;
-
-  /**
-   * Drupal\webprofiler\Config\ConfigFactoryWrapper definition.
-   *
-   * @var \Drupal\webprofiler\Config\ConfigFactoryWrapper
-   */
-  protected $configFactory;
-
-  /**
-   * Constructs a new AppSearchClient object.
-   */
-  public function __construct(ClientInterface $http_client, ConfigFactoryInterface $config) {
-
-  }
+  protected static $clients;
 
   /**
    * {@inheritdoc}
    */
-  public function getInstance($server) {
+  public static function getInstance($server) {
 
-    if (!empty($this->client[$server->id()])) {
-      return $this->client[$server->id()];
+    if (!empty(self::$clients[$server->id()])) {
+      return self::$clients[$server->id()];
     }
 
     $client = new Client([
       'host' => $server->getHost(),
       'app-search' => [
-          'token' => $server->getSecret()
+        'token' => $server->getPrivateKey(),
       ]
     ]);
     $appSearch = $client->appSearch();
 
-    $this->client[$server->id()] = $appSearch;
+    self::$clients[$server->id()] = $appSearch;
 
-    return $this->client[$server->id()];
+    return self::$clients[$server->id()];
   }
 
   /**
    * {@inheritdoc}
    */
-  public static function connect($server, $apikey, $engine = FALSE) {
+  public static function connect($server, $privateKey, $engine = FALSE) {
     $client = new Client([
       'host' => $server,
       'app-search' => [
-          'token' => $apikey
-      ]
+        'token' => $privateKey,
+      ],
     ]);
+    // @todo: Validate if this is enough to check if the connection is valid.
     $appSearch = $client->appSearch();
     if ($engine) {
-      $engine = $appSearch->getEngine(new Request\GetEngine($engine));
+      $engine = $appSearch->getEngine(new GetEngine($engine));
       return $engine;
     }
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function setEngine($engine) {
-    $this->engine = $this->client->getEngine($engine);
-    return this;
   }
 
 }

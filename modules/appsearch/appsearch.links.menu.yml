@@ -1,10 +1,3 @@
-appsearch.appsearch_form:
-  title: 'Appsearch Settings'
-  route_name: appsearch.appsearch_form
-  description: 'Configure appsearch credentials and basic settings.'
-  parent: system.admin_config_system
-  weight: 99
-
 appsearch.overview:
   title: Elastic AppSearch
   description: 'Create and index elastic app serach engine document.'

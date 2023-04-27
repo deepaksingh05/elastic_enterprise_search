@@ -4,12 +4,10 @@ namespace Drupal\appsearch\Form;
 
 use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Ajax\AjaxResponse;
-use Drupal\Core\Ajax\ReplaceCommand;
 use Elastic\EnterpriseSearch\AppSearch\Request\GetSchema;
 
 /**
- * Class SearchUiForm.
+ * Class SearchUiForm for search ui form.
  */
 class SearchUiForm extends EntityForm {
 
@@ -56,10 +54,8 @@ class SearchUiForm extends EntityForm {
 
     $form['settings'] = [
       '#type' => 'fieldset',
-      '#title' => t('General Settings'),
-    // Added.
+      '#title' => $this->t('General Settings'),
       '#collapsible' => TRUE,
-    // Added.
       '#collapsed' => TRUE,
       '#prefix' => '<div id="form_settings">',
       '#suffix' => '</div>',
@@ -105,7 +101,6 @@ class SearchUiForm extends EntityForm {
       $form_state->getValue('fields_filter') : $appsearch_searchui->getFieldsFilter();
 
     $available_fields = $this->getSearchableSelected($fields_selected, $engine_value);
-    $defaults = $appsearch_searchui->getFieldsFilterSearchable();
     $defaults_disjunctives = $appsearch_searchui->getFieldsFilterDisjunctive();
 
     $form['settings']['extra']['fields_filter_disjunctive'] = [
@@ -208,7 +203,8 @@ class SearchUiForm extends EntityForm {
     $response = [];
 
     if ($name) {
-      $engine = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->load($name);
+      // $engine = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->load($name);
+      $engine = $this->entityTypeManager->getStorage('appsearch_engine')->load($name);
       $schema_items = $engine->getClient()->getSchema(new GetSchema($name));
       $schema_items = $schema_items->asArray();
       $engine_schema = $engine->getEngineFields();
@@ -241,6 +237,7 @@ class SearchUiForm extends EntityForm {
     $status = $appsearch_searchui->save();
     $cid = $appsearch_searchui->id() . $appsearch_searchui->getEngine();
     \Drupal::cache()->set($cid, NULL);
+
     switch ($status) {
       case SAVED_NEW:
         $this->messenger()->addMessage($this->t('Created the %label Search Ui.', [
@@ -260,7 +257,8 @@ class SearchUiForm extends EntityForm {
    * {@inheritdoc}
    */
   public function getActiveEngines() {
-    $engines = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->loadMultiple();
+    // $engines = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->loadMultiple();
+    $engines = $this->entityTypeManager->getStorage('appsearch_engine')->loadMultiple();
 
     $engine_collection = [];
 

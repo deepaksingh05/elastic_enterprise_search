@@ -2,14 +2,41 @@
 
 namespace Drupal\appsearch\Form;
 
-use Drupal\node\Entity\NodeType;
 use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Class EngineForm.
+ * Class EngineForm for engine config entity.
  */
 class EngineForm extends EntityForm {
+
+  /**
+   * The entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected $entityTypeManager;
+
+  /**
+   * Constructs a ContentEntityForm object.
+   *
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The App Search Server.
+   */
+  public function __construct(EntityTypeManagerInterface $entityTypeManager) {
+    $this->entityTypeManager = $entityTypeManager;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container) {
+    return new static(
+      $container->get('entity_type.manager')
+    );
+  }
 
   /**
    * {@inheritdoc}
@@ -25,7 +52,7 @@ class EngineForm extends EntityForm {
       '#default_value' => $engine->label(),
       '#pattern' => '^[aA-zZ\d]+$',
       '#pattern_error' => 'Special charcters not allowed',
-      '#description' => $this->t("Lowercase letters, numbers with no special charcters and spaces"),
+      '#description' => $this->t('Lowercase letters, numbers with no special charcters and spaces'),
       '#required' => TRUE,
     ];
     $form['label']['#attributes']['autocomplete'] = 'off';
@@ -90,7 +117,8 @@ class EngineForm extends EntityForm {
    * Fetch available content types available in system.
    */
   public function getAvailbleContentTypes() {
-    $node_types = NodeType::loadMultiple();
+    // @todo: Add support for other entity types.
+    $node_types = $this->entityTypeManager->getStorage('node_type')->loadMultiple();
     // If you need to display them in a drop down:
     $types = [];
     foreach ($node_types as $node_type) {
@@ -123,7 +151,7 @@ class EngineForm extends EntityForm {
    * Get available engines.
    */
   public function getActiveEngines() {
-    $servers = \Drupal::entityTypeManager()->getStorage('appsearch_server')->loadMultiple();
+    $servers = $this->entityTypeManager->getStorage('appsearch_server')->loadMultiple();
 
     $server_collection = [];
 

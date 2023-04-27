@@ -89,7 +89,7 @@ function template_preprocess_engine(array &$variables) {
 
   $rows[] = [
     'label' => t('Total Documents'),
-    'info' => $total_count
+    'info' => $total_count,
   ];
 
   $rows[] = [
@@ -166,7 +166,7 @@ function template_preprocess_server(array &$variables) {
       'Document Count',
       'Is Sync',
       'Datasources',
-      'Operations'
+      'Operations',
     ];
     $rows = [];
 

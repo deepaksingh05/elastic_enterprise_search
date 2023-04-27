@@ -6,8 +6,11 @@ use Drupal\Core\Config\Entity\ConfigEntityBase;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\appsearch\Utility\Database;
 use Drupal\appsearch\Utility\BatchHelper;
-use Elastic\EnterpriseSearch\AppSearch\Request;
-use Elastic\EnterpriseSearch\AppSearch\Schema;
+use Elastic\EnterpriseSearch\AppSearch\Request\GetEngine;
+use Elastic\EnterpriseSearch\AppSearch\Request\IndexDocuments;
+use Elastic\EnterpriseSearch\AppSearch\Request\ListDocuments;
+use Elastic\EnterpriseSearch\AppSearch\Request\DeleteDocuments;
+use Elastic\EnterpriseSearch\AppSearch\Schema\Document;
 
 /**
  * Defines the Engine entity.
@@ -97,14 +100,14 @@ class Engine extends ConfigEntityBase implements EngineInterface {
   /**
    * The Engine datasources refrence.
    *
-   * @var string
+   * @var array
    */
   protected $datasources;
 
   /**
    * The Engine datasources field schema.
    *
-   * @var string
+   * @var array
    */
   protected $schema;
 
@@ -114,13 +117,6 @@ class Engine extends ConfigEntityBase implements EngineInterface {
    * @var bool
    */
   protected $status;
-
-  /**
-   * Elastic appsearch client.
-   *
-   * @var Drupal\appsearch\ElasticSearchInterface
-   */
-  protected $client;
 
   /**
    * {@inheritdoc}
@@ -149,7 +145,10 @@ class Engine extends ConfigEntityBase implements EngineInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * Returns the server instance.
+   *
+   * @return \Drupal\appsearch\Entity\Server
+   *   The server instance.
    */
   public function getServerInstance() {
     return \Drupal::entityTypeManager()
@@ -158,22 +157,26 @@ class Engine extends ConfigEntityBase implements EngineInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * Returns the client instance.
+   *
+   * @return \Elastic\EnterpriseSearch\AppSearch\Client
+   *   The client instance.
    */
   public function getClient() {
-    if ($_server = $this->getServerInstance()) {
-      return $_server->getClient();
+    if ($server = $this->getServerInstance()) {
+      return $server->getClient();
     }
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getFields() {
+  public function getDataSourcesFields() {
     $collection = [];
     if (!empty($this->datasources())) {
       foreach ($this->datasources() as $bundle) {
         $entityFieldManager = \Drupal::service('entity_field.manager');
+        // @todo: Add support for other entity types.
         $fields = $entityFieldManager->getFieldDefinitions('node', $bundle);
         foreach ($fields as $key => $field) {
           if (!isset($collection[$key])) {
@@ -195,7 +198,7 @@ class Engine extends ConfigEntityBase implements EngineInterface {
       'text' => 'Text',
       'number' => 'Number',
       'date' => 'Date',
-      'geolocation' => 'Geolocation'
+      'geolocation' => 'Geolocation',
     ];
   }
 
@@ -248,7 +251,7 @@ class Engine extends ConfigEntityBase implements EngineInterface {
     if (!$elasticlient) {
       return;
     }
-    $engine = $elasticlient->getEngine(new Request\GetEngine($this->id()));
+    $engine = $elasticlient->getEngine(new GetEngine($this->id()));
 
     if ($engine) {
       return $engine->asArray();
@@ -261,7 +264,7 @@ class Engine extends ConfigEntityBase implements EngineInterface {
   public function preSave(EntityStorageInterface $storage) {
     if ($this->isNew()) {
       try {
-        $engine = $this->getClient()->getEngine(new Request\GetEngine($this->id()));
+        $engine = $this->getClient()->getEngine(new GetEngine($this->id()));
         $engine = $engine->asArray();
         // $this->getClient()->createEngine($this->id(), $this->getLanguage());
       }
@@ -302,40 +305,38 @@ class Engine extends ConfigEntityBase implements EngineInterface {
     $indexable_docs = [];
     $path = \Drupal::request()->getHost();
     \Drupal::logger('appsearch')->notice('Indexed ' . $this->id() . ' from ' . $path);
-    foreach($documents as $document){
-      $doc = new Schema\Document($document['id']);
+    foreach ($documents as $document) {
+      $doc = new Document($document['id']);
       unset($document['id']);
-      foreach($document as $key => $value) {
+      foreach ($document as $key => $value) {
         $doc->$key = $value;
       }
       array_push($indexable_docs, $doc);
       unset($doc);
     }
-    $this->getClient()->indexDocuments(new Request\IndexDocuments($this->id(), $indexable_docs));
-    return 0;
+    $result = $this->getClient()->indexDocuments(new IndexDocuments($this->id(), $indexable_docs));
+    return $result;
   }
 
   /**
    * {@inheritdoc}
    */
   public function listDocuments() {
-    return $this->getClient()->listDocuments(new Request\ListDocuments($this->id()));
+    return $this->getClient()->listDocuments(new ListDocuments($this->id()));
   }
 
   /**
    * {@inheritdoc}
    */
   public function deleteDocuments($documents) {
-    return $this->getClient()->deleteDocuments(new Request\DeleteDocuments($this->id(), $documents));
+    return $this->getClient()->deleteDocuments(new DeleteDocuments($this->id(), $documents));
   }
 
   /**
    * {@inheritdoc}
    */
   public function performTasks($tasks) {
-
     BatchHelper::setup($this, $tasks, ['limit' => 100, 'batch_size' => 100]);
-
   }
 
 }

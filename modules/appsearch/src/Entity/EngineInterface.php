@@ -10,17 +10,17 @@ use Drupal\Core\Config\Entity\ConfigEntityInterface;
 interface EngineInterface extends ConfigEntityInterface {
 
   /**
-   * Add get/set methods for your configuration properties here.
+   * Get the language of the engine.
    */
   public function getLanguage();
 
   /**
-   * {@inheritdoc}
+   * Get the fields of datasources like fields of different type of entities.
    */
-  public function getFields();
+  public function getDataSourcesFields();
 
   /**
-   * {@inheritdoc}
+   * Get the fields of engine that are part of the schema.
    */
   public function getEngineFields();
 

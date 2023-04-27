@@ -5,6 +5,9 @@ namespace Drupal\appsearch\Plugin\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Cache\Cache;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 
 /**
  * Provides a 'SearchUiBlock' block.
@@ -14,8 +17,48 @@ use Drupal\Core\Cache\Cache;
  *  admin_label = @Translation("AppSearch UI Block"),
  * )
  */
-class SearchUiBlock extends BlockBase {
+class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface {
 
+  /**
+   * The entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected $entityTypeManager;
+
+  /**
+   * Constructs a SearchUiBlock object.
+   *
+   * @param array $configuration
+   *   A configuration array containing information about the plugin instance.
+   * @param string $plugin_id
+   *   The plugin_id for the plugin instance.
+   * @param mixed $plugin_definition
+   *   The plugin implementation definition.
+   * @param \Drupal\Core\Session\AccountInterface $currentUser
+   *   The current_user.
+   */
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    EntityTypeManagerInterface $entityTypeManager,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->entityTypeManager = $entityTypeManager;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('entity_type.manager'),
+    );
+  }
   /**
    * {@inheritdoc}
    */
@@ -44,7 +87,8 @@ class SearchUiBlock extends BlockBase {
    */
   public function getSearchUiSettings() {
     $collection = [];
-    $uis = \Drupal::entityTypeManager()->getStorage('appsearch_searchui')->loadMultiple();
+    // $uis = \Drupal::entityTypeManager()->getStorage('appsearch_searchui')->loadMultiple();
+    $uis = $this->entityTypeManager->getStorage('appsearch_searchui')->loadMultiple();
     foreach ($uis as $ui) {
       $engine = $ui->getEngineInstance();
       if ($engine) {
@@ -112,7 +156,10 @@ class SearchUiBlock extends BlockBase {
   public function buildEngineJson($reference_ui_config_name) {
     $data = NULL;
     if (!empty($reference_ui_config_name)) {
-      $this->searchui = \Drupal::entityTypeManager()
+      // $this->searchui = \Drupal::entityTypeManager()
+      //   ->getStorage('appsearch_searchui')
+      //   ->load($reference_ui_config_name);
+      $this->searchui = $this->entityTypeManager
         ->getStorage('appsearch_searchui')
         ->load($reference_ui_config_name);
       $cid = $this->searchui->id() . $this->searchui->getEngine();
@@ -165,7 +212,7 @@ class SearchUiBlock extends BlockBase {
       'json' => [
         'engineName' => $this->engine->id(),
         'endpointBase' => $this->server->getHost(),
-        'searchKey' => $this->server->getPublicKey(),
+        'searchKey' => $this->server->getSearchKey(),
         'resultFields' => array_merge($engine_fields_key, ['body_summary']),
         'sortFields' => $field_sort,
         'facets' => $field_facets,
@@ -173,7 +220,7 @@ class SearchUiBlock extends BlockBase {
         'titleField' => $this->searchui->getFieldTitle(),
         'urlField' => $this->searchui->getFieldUrl(),
         '_ctags' => $this->searchui->getCacheTags(),
-        'searchables' => $searchables
+        'searchables' => $searchables,
       ]
     ];
   }
