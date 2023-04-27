@@ -4,7 +4,6 @@ namespace Drupal\appsearch\Entity;
 
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Config\Entity\ConfigEntityBase;
-use Elastic\EnterpriseSearch\AppSearch\Request\ListEngines;
 
 /**
  * Defines the Server entity.

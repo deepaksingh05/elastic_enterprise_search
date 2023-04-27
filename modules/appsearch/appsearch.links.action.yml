@@ -4,12 +4,14 @@ entity.appsearch_server.add_form:
   appears_on:
     - entity.appsearch_server.collection
     - entity.appsearch_engine.collection
+
 entity.engine.add_form:
   route_name: entity.appsearch_engine.add_form
   title: 'Add Engine'
   appears_on:
     - entity.appsearch_engine.collection
     - entity.appsearch_server.collection
+
 entity.appsearch_searchui.add_form:
   route_name: entity.appsearch_searchui.add_form
   title: 'Add Search UI'

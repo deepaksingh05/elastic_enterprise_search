@@ -2,21 +2,21 @@
 
 namespace Drupal\appsearch\Form;
 
-use Drupal\Core\Form\ConfirmFormBase;
+use Drupal\Core\Entity\EntityConfirmFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\search_api\SearchApiException;
 
 /**
  * Defines a confirm form for reindexing an index.
  */
-class SyncEngineConfirmForm extends ConfirmFormBase {
+class SyncEngineConfirmForm extends EntityConfirmFormBase {
 
   /**
    * {@inheritdoc}
    */
-  public function getFormId() : string {
-    return "confirm_sync_engine";
-  }
+  // public function getFormId() : string {
+  //   return "confirm_sync_engine";
+  // }
 
   /**
    * {@inheritdoc}

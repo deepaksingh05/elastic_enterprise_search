@@ -6,6 +6,7 @@ use Drupal\Core\Logger\LoggerChannelTrait;
 use Drupal\Core\Messenger\MessengerTrait;
 use Elastic\EnterpriseSearch\Client;
 use Elastic\EnterpriseSearch\AppSearch\Request\GetEngine;
+use Elastic\EnterpriseSearch\AppSearch\Request\ListEngines;
 
 /**
  * AppSearchClient service to connect to AppSearch.
@@ -58,6 +59,15 @@ class AppSearchClient implements AppSearchClientInterface {
       $engine = $appSearch->getEngine(new GetEngine($engine));
       return $engine;
     }
+  }
+
+  /**
+   * Get the list of engines of a server.
+   */
+  public static function getEngines($server) {
+    $appSearch = self::getInstance($server);
+    $engines = $appSearch->listEngines(new ListEngines());
+    return $engines;
   }
 
 }

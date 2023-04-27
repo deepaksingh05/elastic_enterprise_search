@@ -4,60 +4,12 @@ namespace Drupal\appsearch\Form;
 
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
-use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\Core\Messenger\MessengerInterface;
-use GuzzleHttp\ClientInterface;
 
 /**
  * Class EngineSchema for engine schema form.
  */
 class EngineSchema extends FormBase {
-
-  /**
-   * Drupal\Core\Config\ConfigFactoryInterface definition.
-   *
-   * @var \Drupal\Core\Config\ConfigFactoryInterface
-   */
-  protected $configFactory;
-
-  /**
-   * Drupal\Core\Messenger\MessengerInterface definition.
-   *
-   * @var \Drupal\Core\Messenger\MessengerInterface
-   */
-  protected $messenger;
-
-  /**
-   * GuzzleHttp\ClientInterface definition.
-   *
-   * @var \GuzzleHttp\ClientInterface
-   */
-  protected $httpClient;
-
-  /**
-   * Constructs a new EngineSchema object.
-   */
-  public function __construct(
-    ConfigFactoryInterface $config_factory,
-    MessengerInterface $messenger,
-    ClientInterface $http_client
-  ) {
-    $this->configFactory = $config_factory;
-    $this->messenger = $messenger;
-    $this->httpClient = $http_client;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container) {
-    return new static(
-      $container->get('config.factory'),
-      $container->get('messenger'),
-      $container->get('http_client')
-    );
-  }
+  use MessengerTrait;
 
   /**
    * {@inheritdoc}
@@ -108,7 +60,7 @@ class EngineSchema extends FormBase {
   public function submitForm(array &$form, FormStateInterface $form_state) {
     // Display result.
     foreach ($form_state->getValues() as $key => $value) {
-      \Drupal::messenger()->addMessage($key . ': ' . ($key === 'text_format' ? $value['value'] : $value));
+      $this->messenger()->addMessage($key . ': ' . ($key === 'text_format' ? $value['value'] : $value));
     }
   }
 
