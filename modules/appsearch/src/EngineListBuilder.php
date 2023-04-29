@@ -38,7 +38,7 @@ class EngineListBuilder extends ConfigEntityListBuilder {
     $operations = parent::getDefaultOperations($entity);
 
     if ($entity instanceof EngineInterface) {
-      $route_parameters['appsearch_enginie'] = $entity->id();
+      $route_parameters['appsearch_engine'] = $entity->id();
       $operations['view'] = [
         'title' => $this->t('View'),
         'weight' => 20,

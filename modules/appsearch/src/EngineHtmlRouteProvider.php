@@ -17,7 +17,8 @@ class EngineHtmlRouteProvider extends AdminHtmlRouteProvider {
    * {@inheritdoc}
    */
   public function getRoutes(EntityTypeInterface $entity_type) {
-    return parent::getRoutes($entity_type);
+    $collection = parent::getRoutes($entity_type);
+    return $collection;
   }
 
 }

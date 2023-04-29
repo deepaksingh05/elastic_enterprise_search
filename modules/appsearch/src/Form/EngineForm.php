@@ -58,23 +58,12 @@ class EngineForm extends EntityForm {
     $form = parent::form($form, $form_state);
 
     $engine = $this->entity;
-    // $form['label'] = [
-    //   '#type' => 'textfield',
-    //   '#title' => $this->t('Label'),
-    //   '#maxlength' => 255,
-    //   '#default_value' => $form_state->getValue('engine'),
-    //   '#description' => $this->t("Label for the Engine."),
-    //   '#required' => TRUE,
-    // ];
-
-    // Add the #ajax behaviour to this server field so that when changing the
-    // server, the engine list is updated.
     $form['server'] = [
       '#type' => 'select',
       '#title' => $this->t('Select Server'),
       '#maxlength' => 255,
       '#options' => $this->getActiveServers(),
-      '#default_value' => $form_state->getValue('server') ?? NULL,
+      '#default_value' => !empty($engine->getServer()) ? $engine->getServer() : NULL,
       '#description' => $this->t("Please select the server."),
       '#required' => TRUE,
       '#ajax' => [
@@ -84,30 +73,23 @@ class EngineForm extends EntityForm {
       ],
     ];
 
-    // Get the value of the server field.
-    $server = $form_state->getValue('server');
-    if (!empty($server)) {
-      // Get server entity instance.
-      $server_entity = $this->entity->getServerInstance();
-      // Get the list of engines for the selected server.
-      $engines = $this->appSearchClient->getEngines($server_entity)->asArray();
-      // Craete engine name array from result.
-      $engine_names = array_column($engines['results'], 'name');
-      // Update the engine list field with the new list of engines.
-      $engine_options = array_combine($engine_names, $engine_names);
-    } else {
-      // If no server is selected, then show the default value.
-      $engine_options = [];
+    // If this is edit operation then get the non existing engines and add the
+    // current engine to the list.
+    if ($engine->id()) {
+      $engine_options = $this->getNonExistingEngines() + [$engine->getEngine() => $engine->getEngine()];
+    }
+    else {
+      $engine_options = $this->getNonExistingEngines();
     }
 
-    $form['label'] = [
+    $form['engine'] = [
       '#prefix' => '<div id="engine-list">',
       '#suffix' => '</div>',
       '#type' => 'select',
       '#title' => $this->t('Select Engine'),
       '#maxlength' => 255,
       '#options' => $engine_options,
-      '#default_value' => $form_state->getValue('label') ?? NULL,
+      '#default_value' => !empty($engine_options) ? $engine->getEngine() : NULL,
       '#description' => $this->t("Please select the engine from selected server."),
       '#required' => TRUE,
     ];
@@ -134,20 +116,11 @@ class EngineForm extends EntityForm {
       '#required' => FALSE,
     ];
 
-    $form['id'] = [
-      '#type' => 'machine_name',
-      '#default_value' => $engine->id(),
-      '#machine_name' => [
-        'exists' => '\Drupal\appsearch\Entity\Engine::load',
-      ],
-      '#disabled' => !$engine->isNew(),
-    ];
-
     return $form;
   }
 
   public function updateEngineList(array &$form, FormStateInterface $form_state) {
-    return $form['label'];
+    return $form['engine'];
   }
   /**
    * Fetch available content types available in system.
@@ -169,8 +142,7 @@ class EngineForm extends EntityForm {
   public function getActiveServers() {
     $servers = $this->entityTypeManager->getStorage('appsearch_server')->loadMultiple();
 
-    $server_collection = ['' => ''];
-
+    $server_collection = ['' =>$this->t('- Select -')];
     foreach ($servers as $key => $server) {
       if ($server->status() && $server->isAvailable()) {
         $server_collection[$key] = $server->label();
@@ -184,8 +156,10 @@ class EngineForm extends EntityForm {
    * {@inheritdoc}
    */
   public function save(array $form, FormStateInterface $form_state) {
+    // Set entity label and id same as engine name.
     $engine = $this->entity;
-    // Set entity id to engine name.
+    $engine->set('label', $engine->getEngine());
+    $engine->set('id', $engine->getEngine());
     $status = $engine->save();
 
     if ($status) {
@@ -207,6 +181,48 @@ class EngineForm extends EntityForm {
         $redirect = $engine->toUrl('canonical');
     }
     $form_state->setRedirectUrl($redirect);
+  }
+
+  /**
+   * Get the list of existing engines.
+   */
+  public function getExistingEngines() {
+    $engines = $this->entityTypeManager->getStorage('appsearch_engine')->loadMultiple();
+    $engine_collection = [];
+    foreach ($engines as $engine) {
+      $engine_collection[$engine->label()] = $engine->label();
+    }
+    return $engine_collection;
+  }
+
+  /**
+   * Get the list of engines that are not yet created.
+   */
+  public function getNonExistingEngines() {
+    $engine_options = [];
+    $engine_names = $this->getEngineNameListAssoc();
+    // Update the engine list field with the new list of engines that does not
+    // exist in the system.
+    $engine_options = array_diff($engine_names, $this->getExistingEngines());
+    return $engine_options;
+  }
+
+  /**
+   * Get Engine List.
+   */
+  public function getEngineNameListAssoc() {
+    $server = $this->entity->getServer();
+    $engine_names = [];
+    if (!empty($server)) {
+      // Get server entity instance.
+      $server_entity = $this->entity->getServerInstance();
+      // Get the list of engines for the selected server.
+      $engines = $this->appSearchClient->getEngines($server_entity)->asArray();
+      // Craete engine name array from result.
+      $engine_names = array_column($engines['results'], 'name');
+      $engine_names = array_combine($engine_names, $engine_names);
+    }
+    return $engine_names;
   }
 
 }

@@ -195,7 +195,8 @@ class FieldSchemaForm extends EntityForm {
         foreach ($field_values as $field => $field_settings) {
           $schema->$field = $field_settings['type'];
         }
-        $engine->getClient()->putSchema(new PutSchema($engine->id(), $schema));
+        // dd($engine->getEngine());
+        $engine->getClient()->putSchema(new PutSchema($engine->getEngine(), $schema));
       }
     }
 

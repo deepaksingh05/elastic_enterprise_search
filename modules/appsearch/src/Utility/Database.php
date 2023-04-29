@@ -58,7 +58,7 @@ class Database {
     $node_id = static::filterNodeId($nid);
     $node = Node::load($node_id);
     $response['id'] = $node_id;
-    foreach ($node->getDataSourcesFields() as $name => $field) {
+    foreach ($node->getFields() as $name => $field) {
       if (isset($_fields[$name])) {
         $field_type = $node->get($name)->getFieldDefinition()->getType();
         static::mapFieldValues($node, $field_type, $name, $field, $response);

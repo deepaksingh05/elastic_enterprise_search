@@ -13,9 +13,6 @@ use Elastic\EnterpriseSearch\AppSearch\Request\ListEngines;
  */
 class AppSearchClient implements AppSearchClientInterface {
 
-  use LoggerChannelTrait;
-  use MessengerTrait;
-
   /**
    * @var array
    */
@@ -25,39 +22,51 @@ class AppSearchClient implements AppSearchClientInterface {
    * {@inheritdoc}
    */
   public static function getInstance($server) {
-
     if (!empty(self::$clients[$server->id()])) {
       return self::$clients[$server->id()];
     }
 
-    $client = new Client([
-      'host' => $server->getHost(),
-      'app-search' => [
-        'token' => $server->getPrivateKey(),
-      ]
-    ]);
-    $appSearch = $client->appSearch();
+    try {
+      $client = new Client([
+        'host' => $server->getHost(),
+        'app-search' => [
+          'token' => $server->getPrivateKey(),
+        ]
+      ]);
+      $appSearch = $client->appSearch();
+      self::$clients[$server->id()] = $appSearch;
+      return self::$clients[$server->id()];
+    }
+    catch (\Exception $e) {
+      \Drupal::messenger()->addError($e->getMessage());
+      \Drupal::logger('appsearch')->error($e->getMessage());
+      return FALSE;
+    }
 
-    self::$clients[$server->id()] = $appSearch;
-
-    return self::$clients[$server->id()];
   }
 
   /**
    * {@inheritdoc}
    */
   public static function connect($server, $privateKey, $engine = FALSE) {
-    $client = new Client([
-      'host' => $server,
-      'app-search' => [
-        'token' => $privateKey,
-      ],
-    ]);
-    // @todo: Validate if this is enough to check if the connection is valid.
-    $appSearch = $client->appSearch();
-    if ($engine) {
-      $engine = $appSearch->getEngine(new GetEngine($engine));
-      return $engine;
+    try {
+      $client = new Client([
+        'host' => $server,
+        'app-search' => [
+          'token' => $privateKey,
+        ],
+      ]);
+      // @todo: Validate if this is enough to check if the connection is valid.
+      $appSearch = $client->appSearch();
+      if ($engine) {
+        $engine = $appSearch->getEngine(new GetEngine($engine));
+        return $engine;
+      }
+    }
+    catch (\Exception $e) {
+      \Drupal::messenger()->addError($e->getMessage());
+      \Drupal::logger('appsearch')->error($e->getMessage());
+      return FALSE;
     }
   }
 

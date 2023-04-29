@@ -39,6 +39,7 @@ use Elastic\EnterpriseSearch\AppSearch\Schema\Document;
  *   entity_keys = {
  *     "id" = "id",
  *     "label" = "label",
+ *     "engine" = "engine",
  *     "uuid" = "uuid",
  *     "language" = "language",
  *     "server" = "server",
@@ -49,6 +50,7 @@ use Elastic\EnterpriseSearch\AppSearch\Schema\Document;
  *   config_export = {
  *     "id",
  *     "label",
+ *     "engine",
  *     "uuid",
  *     "language",
  *     "server",
@@ -82,6 +84,13 @@ class Engine extends ConfigEntityBase implements EngineInterface {
    * @var string
    */
   protected $label;
+
+  /**
+   * The Engine name that comes from AppSearch.
+   *
+   * @var string
+   */
+  protected $engine;
 
   /**
    * The Engine language.
@@ -122,6 +131,13 @@ class Engine extends ConfigEntityBase implements EngineInterface {
    * {@inheritdoc}
    */
   protected $trackerInstance;
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getEngine() {
+    return $this->engine;
+  }
 
   /**
    * {@inheritdoc}
