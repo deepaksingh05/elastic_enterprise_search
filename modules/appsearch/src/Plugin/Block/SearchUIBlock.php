@@ -20,6 +20,13 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface {
 
   /**
+   * The search ui config entity.
+   *
+   * @var \Drupal\appsearch\Entity\SearchUi
+   */
+  protected $searchui;
+
+  /**
    * The entity type manager.
    *
    * @var \Drupal\Core\Entity\EntityTypeManagerInterface
@@ -145,7 +152,7 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
         '#attributes' => ['type' => 'text/javascript'],
         '#value' => $inlinejs,
       ],
-      'appsearch_inlinejs'
+      'appsearch_inlinejs',
     ];
     return $build;
   }
@@ -156,30 +163,30 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
   public function buildEngineJson($reference_ui_config_name) {
     $data = NULL;
     if (!empty($reference_ui_config_name)) {
-      // $this->searchui = \Drupal::entityTypeManager()
-      //   ->getStorage('appsearch_searchui')
-      //   ->load($reference_ui_config_name);
-      $this->searchui = $this->entityTypeManager
+      $this->searchui = \Drupal::entityTypeManager()
         ->getStorage('appsearch_searchui')
         ->load($reference_ui_config_name);
+      // $this->searchui = $this->entityTypeManager
+      //   ->getStorage('appsearch_searchui')
+      //   ->load($reference_ui_config_name);
       $cid = $this->searchui->id() . $this->searchui->getEngine();
       $cache = \Drupal::cache()->get($cid);
       // Load from cache if available.
-      if (isset($cache->data) && $cache->data !== NULL) {
-        $data = $cache->data;
-      }
-      else {
+      // if (isset($cache->data) && $cache->data !== NULL) {
+      //   $data = $cache->data;
+      // }
+      // else {
         $this->engine = $this->searchui->getEngineInstance();
         $this->server = $this->engine->getServerInstance();
         $data = $this->renderEngineJson();
         // Set cache for future requests.
-        \Drupal::cache()->set(
-          $cid,
-          $data,
-          Cache::PERMANENT,
-          $this->searchui->getCacheTags()
-        );
-      }
+        // \Drupal::cache()->set(
+        //   $cid,
+        //   $data,
+        //   Cache::PERMANENT,
+        //   $this->searchui->getCacheTags()
+        // );
+      // }
     }
     return $data;
   }
@@ -196,16 +203,18 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
     foreach ($sorts as $sort) {
       $field_sort[] = [
         'title' => $engine_fields[$sort]['label'],
-        'field' => $sort
+        'field' => $sort,
       ];
     }
-    $facets = $this->searchui->getFieldsFilter();
+    // $facets = $this->searchui->getFieldsFilter();
+    $facets = $this->searchui->getFieldsFilterSearchable();
+    dpm($facets);
     foreach ($facets as $facet) {
-      $field_facets[] = [
-        'title' => $engine_fields[$facet]['label'],
-        'field' => $facet,
-        'isFilterable' => (array_key_exists($facet, $searchables) && $searchables[$facet] != '0') ? TRUE : FALSE
-      ];
+      if ($facet != 0) {
+        $field_facets[$facet] = [
+          'type' => 'value',
+        ];
+      }
     }
     $disjunctives = $this->searchui->getFieldsFilterDisjunctive();
     return [
@@ -213,7 +222,9 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
         'engineName' => $this->engine->id(),
         'endpointBase' => $this->server->getHost(),
         'searchKey' => $this->server->getSearchKey(),
-        'resultFields' => array_merge($engine_fields_key, ['body_summary']),
+        // Create an array from resultFields where key is the field name and
+        // value is object with raw key.
+        'resultFields' => array_combine($engine_fields_key, array_fill(0, count($engine_fields_key), ['raw' => (object) []])),
         'sortFields' => $field_sort,
         'facets' => $field_facets,
         'disjunctive' => array_keys($disjunctives),

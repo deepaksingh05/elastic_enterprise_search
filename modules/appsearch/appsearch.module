@@ -8,7 +8,7 @@
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\node\NodeInterface;
 
-/*
+/**
  * Load all theme functions.
  */
 require_once __DIR__ . '/appsearch.theme.inc';

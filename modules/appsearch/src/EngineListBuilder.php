@@ -26,7 +26,13 @@ class EngineListBuilder extends ConfigEntityListBuilder {
    */
   public function buildRow(EntityInterface $entity) {
     $row['label'] = $entity->label();
-    $row['id'] = $entity->id();
+    $row['id'] = [
+      'data' => [
+        '#type' => 'link',
+        '#title' => $entity->label(),
+      ] + $entity->toUrl('canonical')->toRenderArray(),
+      'class' => ['search-api-title'],
+    ];
     // You probably want a few more properties here...
     return $row + parent::buildRow($entity);
   }

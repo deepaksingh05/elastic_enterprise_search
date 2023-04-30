@@ -58,11 +58,17 @@
   content: "\f0d7";
   left: -4px;
 }
-.sui-multi-checkbox-facet {
+
+.sui-facet-search {
   display: none;
 }
-.sui-facet-view-more {
+
+/* .sui-multi-checkbox-facet {
   display: none;
+} */
+
+.sui-facet-view-more {
+  /* display: none; */
 }
 .sui-facet.show .sui-facet-view-more {
   display: block;

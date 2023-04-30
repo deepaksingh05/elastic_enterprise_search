@@ -136,7 +136,7 @@ class SearchUiForm extends EntityForm {
       '#prefix' => '<div id="form_schema_sort">',
       '#suffix' => '</div>',
       '#attributes' => [
-        'style' => 'width: 50em;'
+        'style' => 'width: 50em;',
       ],
     ];
 
