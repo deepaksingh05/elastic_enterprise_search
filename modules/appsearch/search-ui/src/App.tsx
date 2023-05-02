@@ -320,9 +320,9 @@ export default function App() {
                         linkTarget: "_blank",
                         sectionTitle: "Results",
                         titleField: "title",
-                        urlField: "title",
+                        urlField: "path",
                         shouldTrackClickThrough: true,
-                        clickThroughTags: ["test"]
+                        clickThroughTags: ["search-box-autocomplete-click"]
                       }}
                       autocompleteSuggestions={true}
                       debounceLength={0}

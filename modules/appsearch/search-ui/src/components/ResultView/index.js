@@ -2,7 +2,6 @@ import React from "react";
 import { WithSearch } from "@elastic/react-search-ui";
 import {getComponent} from "../../utils";
 
-const Icon = getComponent("Icon");
 const Date = getComponent("Date");
 const Description = getComponent("Description");
 const Image = getComponent("Image");
@@ -16,7 +15,6 @@ const ResultItem = ({ result, onClickLink }) => {
 
     }>
       <div className="card-list card-list--teaser card-list--teaser-search adipoli">
-        {/* <Icon result={result} /> */}
         <div className="sui-result__header">
           <a onClick={onClickLink} href={result.title.raw}>
             <Title result={result} />

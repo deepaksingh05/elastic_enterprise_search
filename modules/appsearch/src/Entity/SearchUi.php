@@ -97,30 +97,30 @@ class SearchUi extends ConfigEntityBase implements SearchUiInterface {
   /**
    * The Search Ui field filters.
    *
-   * @var sequence
+   * @var array
    */
   protected $fields_filter;
 
   /**
    * The Search searchable field filters.
    *
-   * @var sequence
+   * @var array
    */
-  protected $fields_filter_searchable;
+  protected $fields_filter_searchable = [];
 
   /**
    * The Search Ui field filters.
    *
-   * @var sequence
+   * @var array
    */
-  protected $fields_filter_disjunctive;
+  protected $fields_filter_disjunctive = [];
 
   /**
    * The Search Ui fields sort.
    *
-   * @var sequence
+   * @var array
    */
-  protected $fields_sort;
+  protected $fields_sort = [];
 
   /**
    * {@inheritdoc}

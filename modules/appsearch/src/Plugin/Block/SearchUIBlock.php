@@ -63,9 +63,10 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
       $configuration,
       $plugin_id,
       $plugin_definition,
-      $container->get('entity_type.manager'),
+      $container->get('entity_type.manager')
     );
   }
+
   /**
    * {@inheritdoc}
    */
@@ -207,10 +208,12 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
     foreach ($sorts as $sort) {
       $field_sort[] = [
         'name' => $engine_fields[$sort]['label'],
-        'value' => [[
-          'field' => $sort,
-          'direction' => 'asc',
-        ]],
+        'value' => [
+          [
+            'field' => $sort,
+            'direction' => 'asc',
+          ],
+        ],
       ];
     }
     $facets = $this->searchui->getFieldsFilter();
@@ -238,7 +241,7 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
         'urlField' => $this->searchui->getFieldUrl(),
         '_ctags' => $this->searchui->getCacheTags(),
         'searchables' => $searchables,
-      ]
+      ],
     ];
   }
 

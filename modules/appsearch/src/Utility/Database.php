@@ -94,13 +94,8 @@ class Database {
         break;
 
       case 'path':
-        $path = explode(', ', $field->getString());
-        if ($field->getLangcode() != 'en') {
-          $response[$name] = ($path[0]) ? '/' . $field->getLangcode() . $path[0] : '';
-        }
-        else {
-          $response[$name] = ($path[0]) ? $path[0] : '';
-        }
+        // If url alias exists then use it, Otherwise use node url.
+        $response[$name] = \Drupal::service('path_alias.manager')->getAliasByPath('/node/' . $node->id());
         break;
 
       case 'text':
@@ -110,6 +105,10 @@ class Database {
 
       case 'entity_reference':
         self::setEntityReference($node, $field_type, $name, $field, $response);
+        break;
+
+      case 'image':
+        $response[$name] = ImageStyle::load('medium')->buildUrl($field->entity->getFileUri());
         break;
 
       default:
