@@ -42,14 +42,14 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
    *   The plugin_id for the plugin instance.
    * @param mixed $plugin_definition
    *   The plugin implementation definition.
-   * @param \Drupal\Core\Session\AccountInterface $currentUser
-   *   The current_user.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
    */
   public function __construct(
     array $configuration,
     $plugin_id,
     $plugin_definition,
-    EntityTypeManagerInterface $entityTypeManager,
+    EntityTypeManagerInterface $entityTypeManager
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->entityTypeManager = $entityTypeManager;
@@ -216,15 +216,14 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
         ],
       ];
     }
-    $facets = $this->searchui->getFieldsFilter();
+
     $facets = $this->searchui->getFieldsFilterSearchable();
     foreach ($facets as $facet) {
-      if ($facet != 0) {
-        $field_facets[$facet] = [
-          'type' => 'value',
-        ];
-      }
+      $field_facets[$facet] = [
+        'type' => 'value',
+      ];
     }
+
     $disjunctives = $this->searchui->getFieldsFilterDisjunctive();
     return [
       'json' => [
