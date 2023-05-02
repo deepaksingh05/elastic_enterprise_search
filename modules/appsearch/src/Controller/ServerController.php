@@ -3,10 +3,6 @@
 namespace Drupal\appsearch\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
-use Symfony\Component\DependencyInjection\ContainerInterface;
-use GuzzleHttp\ClientInterface;
-use Drupal\mysql\Driver\Database\mysql\Connection;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
 use Drupal\appsearch\Entity\ServerInterface;
 use Drupal\Component\Render\FormattableMarkup;
 

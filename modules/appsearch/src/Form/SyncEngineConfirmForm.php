@@ -14,9 +14,9 @@ class SyncEngineConfirmForm extends EntityConfirmFormBase {
   /**
    * {@inheritdoc}
    */
-  // public function getFormId() : string {
+  // Public function getFormId() : string {
   //   return "confirm_sync_engine";
-  // }
+  // }.
 
   /**
    * {@inheritdoc}

@@ -104,7 +104,7 @@ class EngineForm extends EntityForm {
       '#description' => $this->t("Select from the available content types to be index on engine"),
       '#required' => TRUE,
       '#attributes' => [
-        'style' => 'width: 50em;'
+        'style' => 'width: 50em;',
       ],
     ];
 
@@ -119,14 +119,18 @@ class EngineForm extends EntityForm {
     return $form;
   }
 
+  /**
+   *
+   */
   public function updateEngineList(array &$form, FormStateInterface $form_state) {
     return $form['engine'];
   }
+
   /**
    * Fetch available content types available in system.
    */
   public function getAvailbleContentTypes() {
-    // @todo: Add support for other entity types.
+    // @todo Add support for other entity types.
     $node_types = $this->entityTypeManager->getStorage('node_type')->loadMultiple();
     // If you need to display them in a drop down:
     $types = [];
@@ -142,7 +146,7 @@ class EngineForm extends EntityForm {
   public function getActiveServers() {
     $servers = $this->entityTypeManager->getStorage('appsearch_server')->loadMultiple();
 
-    $server_collection = ['' =>$this->t('- Select -')];
+    $server_collection = ['' => $this->t('- Select -')];
     foreach ($servers as $key => $server) {
       if ($server->status() && $server->isAvailable()) {
         $server_collection[$key] = $server->label();

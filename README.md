@@ -72,3 +72,8 @@ To make any changes to the Search UI App
 1. copy the main.XXXXXXXXX.css file generated to elastic_enterprise_search/modules/appsearch/js directory and rename it to appsearch.css
 1. Clear cache and verify the FE.
 
+## Roadmap
+
+1. Add test connection feature on server page.
+1. Remove dependency on pathauto and search api module.
+1. Add support for other entities apart from nodes.

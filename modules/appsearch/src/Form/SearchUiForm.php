@@ -88,7 +88,7 @@ class SearchUiForm extends EntityForm {
       '#prefix' => '<div id="form_schema_filter">',
       '#suffix' => '</div>',
       '#attributes' => [
-        'style' => 'width: 50em;'
+        'style' => 'width: 50em;',
       ],
       '#ajax' => [
         'callback' => [$this, 'updateFilters'],
@@ -110,7 +110,7 @@ class SearchUiForm extends EntityForm {
       '#default_value' => ($defaults_disjunctives) ? $defaults_disjunctives : [],
       '#description' => $this->t("This will enable filtering for multiple values within selected facets independently"),
       '#required' => FALSE,
-      '#prefix' => '<div id="form_searchable_fields">'
+      '#prefix' => '<div id="form_searchable_fields">',
     ];
 
     $defaults_searchable = $appsearch_searchui->getFieldsFilterSearchable();
@@ -122,7 +122,7 @@ class SearchUiForm extends EntityForm {
       '#default_value' => ($defaults_searchable) ? $defaults_searchable : [],
       '#description' => $this->t("Faceted values rendered as filters and available as query refinement"),
       '#required' => FALSE,
-      '#suffix' => '</div>'
+      '#suffix' => '</div>',
     ];
 
     $form['settings']['fields_sort'] = [
@@ -148,7 +148,7 @@ class SearchUiForm extends EntityForm {
       '#description' => $this->t("Used as a result's link target, if applicable"),
       '#required' => TRUE,
       '#prefix' => '<div id="form_schema_url">',
-      '#suffix' => '</div>'
+      '#suffix' => '</div>',
     ];
 
     $form['status'] = [

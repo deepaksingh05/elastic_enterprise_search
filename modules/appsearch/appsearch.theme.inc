@@ -5,11 +5,11 @@
  * Contains theme preprocessors.
  */
 
+use Elastic\EnterpriseSearch\AppSearch\Request\ListEngines;
 use Drupal\Core\Render\Element;
 use Drupal\Core\Url;
 use Drupal\Core\Link;
 use Drupal\Component\Serialization\Json;
-use Elastic\EnterpriseSearch\AppSearch\Request;
 
 /**
  * Prepares variables for appsearch_admin_fields_table form templates.
@@ -79,12 +79,12 @@ function template_preprocess_engine(array &$variables) {
 
   $rows[] = [
     'label' => t('Engine'),
-    'info' => Link::fromTextAndUrl($engine->id(), $engine->toUrl('edit-form'))
+    'info' => Link::fromTextAndUrl($engine->id(), $engine->toUrl('edit-form')),
   ];
 
   $rows[] = [
     'label' => t('Status'),
-    'info' => $engine->status() ? "Enabled" : "Disabled"
+    'info' => $engine->status() ? "Enabled" : "Disabled",
   ];
 
   $rows[] = [
@@ -94,22 +94,22 @@ function template_preprocess_engine(array &$variables) {
 
   $rows[] = [
     'label' => t('Documents Processed'),
-    'info' => ($indexed_count) ? $indexed_count : $engine_info['document_count']
+    'info' => ($indexed_count) ? $indexed_count : $engine_info['document_count'],
   ];
 
   $rows[] = [
     'label' => t('Failure/Pending Documents Count'),
-    'info' => ($total_count - $engine_info['document_count'])
+    'info' => ($total_count - $engine_info['document_count']),
   ];
 
   $rows[] = [
     'label' => t('Server'),
-    'info' => Link::fromTextAndUrl($engine->getServer(), $engine->getServerInstance()->toUrl('canonical'))
+    'info' => Link::fromTextAndUrl($engine->getServer(), $engine->getServerInstance()->toUrl('canonical')),
   ];
 
   $rows[] = [
     'label' => t('Schema'),
-    'info' => Link::fromTextAndUrl('Edit Schema', $engine->toUrl('schema'))
+    'info' => Link::fromTextAndUrl('Edit Schema', $engine->toUrl('schema')),
   ];
 
   $url = Url::fromRoute(
@@ -118,7 +118,7 @@ function template_preprocess_engine(array &$variables) {
   );
   $rows[] = [
     'label' => t('Search UI'),
-    'info' => Link::fromTextAndUrl('View Search UI', $url)
+    'info' => Link::fromTextAndUrl('View Search UI', $url),
   ];
 
   // Add the indexing progr ess bar.
@@ -158,7 +158,7 @@ function template_preprocess_server(array &$variables) {
 
   if ($server->isAvailable()) {
     $engines_in_sync = $server->getEngines();
-    $engines = $server->getClient()->listEngines(new Request\ListEngines());
+    $engines = $server->getClient()->listEngines(new ListEngines());
 
     $headers = [
       'Engine ID',
@@ -199,7 +199,7 @@ function template_preprocess_server(array &$variables) {
     '#header' => $headers,
     '#rows' => $rows,
     '#empty' => t('No Engine found on the server'),
-    '#attached' => ['library' => ['core/drupal.dialog.ajax']]
+    '#attached' => ['library' => ['core/drupal.dialog.ajax']],
   ];
 
 }
@@ -221,8 +221,8 @@ function build_ajax_url($engine) {
       'data-dialog-type' => 'modal',
       'data-dialog-options' => Json::encode([
         'width' => 700,
-      ])
-    ]
+      ]),
+    ],
   ];
   $url = Url::fromRoute(
     'appsearch.appsearch_server.engine_schema',

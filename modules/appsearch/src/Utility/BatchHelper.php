@@ -3,7 +3,6 @@
 namespace Drupal\appsearch\Utility;
 
 use Drupal\appsearch\Entity\EngineInterface;
-use Drupal\appsearch\Utility\Database;
 use Elastic\EnterpriseSearch\AppSearch\Request\DeleteDocuments;
 
 /**
@@ -111,7 +110,7 @@ class BatchHelper {
 
     // Delete documents in batch.
     $delete_ids = [];
-    foreach($documents['results'] as $document) {
+    foreach ($documents['results'] as $document) {
       array_push($delete_ids, $document['id']);
       $context['sandbox']['progress']++;
       $context['sandbox']['current_node'] = $document['id'];
@@ -128,7 +127,7 @@ class BatchHelper {
       $context['finished'] = ($context['sandbox']['progress'] / $context['sandbox']['max']);
     }
     else {
-      // Set all items to be availble for indexing again
+      // Set all items to be availble for indexing again.
       $engine->setItemsTrackable();
       $context['finished'] = 1;
       $context['message'] = 'All documents deleted successfully';
@@ -174,7 +173,8 @@ class BatchHelper {
         $context['finished'] = 1;
         $context['message'] = 'Items cleared from engine successfully.';
       }
-    } else {
+    }
+    else {
       $engine->setItemsTrackable();
       $context['finished'] = 1;
       $context['message'] = 'Items cleared from engine successfully.';

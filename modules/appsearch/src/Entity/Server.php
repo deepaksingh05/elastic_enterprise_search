@@ -156,10 +156,9 @@ class Server extends ConfigEntityBase implements ServerInterface {
    * {@inheritdoc}
    */
   public function getClient() {
-    // if (!empty($this->client[$this->id()])) {
+    // If (!empty($this->client[$this->id()])) {
     //   return $this->client[$this->id()];
     // }
-
     // $this->client[$this->id()] = \Drupal::service('appsearch.client')
     //   ->getInstance($this);
     // return $this->client[$this->id()];

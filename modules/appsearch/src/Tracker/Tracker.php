@@ -174,7 +174,7 @@ class Tracker {
           if (isset($existing[$item_id])) {
             continue;
           }
-          list($datasource_id) = Common::splitCombinedId($item_id);
+          [$datasource_id] = Common::splitCombinedId($item_id);
           $insert->values([
             'engine_id' => $engine_id,
             'datasource' => $datasource_id,
@@ -407,7 +407,7 @@ class Tracker {
     $transaction = $this->getDatabaseConnection()->startTransaction();
     try {
       $insert = $this->createInsertStatement();
-      list($datasource_id) = Common::splitCombinedId($item_id);
+      [$datasource_id] = Common::splitCombinedId($item_id);
       $insert->values([
         'engine_id' => $engine_id,
         'datasource' => $datasource_id,

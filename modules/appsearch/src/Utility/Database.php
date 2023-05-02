@@ -3,7 +3,6 @@
 namespace Drupal\appsearch\Utility;
 
 use Drupal\node\Entity\Node;
-use Drupal\appsearch\Utility\Common;
 use Drupal\media\Entity\Media;
 use Drupal\image\Entity\ImageStyle;
 
@@ -74,7 +73,7 @@ class Database {
     switch ($field_type) {
       case 'text_with_summary':
         $summary = $node->get($name)->summary;
-        $response[$name . '_summary'] = $summary ? html_entity_decode($summary):"";
+        $response[$name . '_summary'] = $summary ? html_entity_decode($summary) : "";
         try {
           $render_array = $node->$name->view('full');
           $rendered = \Drupal::service('renderer')->renderRoot($render_array);
@@ -135,7 +134,7 @@ class Database {
         }
         catch (\Throwable $e) {
           $message = $e->getMessage();
-          // capturing logs.
+          // Capturing logs.
           \Drupal::logger('appsearch')->error($message . ' file is deleted for this node ID ' . $node->id());
         }
       }

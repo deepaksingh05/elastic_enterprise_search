@@ -168,7 +168,7 @@ class FieldSchemaForm extends EntityForm {
           $schema[] = [
             'label' => $field['title'],
             'field_id' => $field['id'],
-            'type' => $field['type']
+            'type' => $field['type'],
           ];
         }
       }

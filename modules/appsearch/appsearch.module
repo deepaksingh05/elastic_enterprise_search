@@ -46,7 +46,7 @@ function appsearch_theme() {
         'index_process' => NULL,
         'description' => NULL,
         'table' => NULL,
-        'form' => NULL
+        'form' => NULL,
       ],
     ],
     'server' => [
@@ -56,14 +56,14 @@ function appsearch_theme() {
         'engines' => NULL,
         'description' => NULL,
         'table' => NULL,
-        'form' => NULL
+        'form' => NULL,
       ],
     ],
     'searchui_block' => [
       'variables' => [
         'content' => NULL,
         'engine' => NULL,
-        'fields' => NULL
+        'fields' => NULL,
       ],
       'render element' => 'children',
     ],

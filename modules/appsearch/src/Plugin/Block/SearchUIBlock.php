@@ -4,7 +4,6 @@ namespace Drupal\appsearch\Plugin\Block;
 
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Cache\Cache;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -176,17 +175,17 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
       // if (isset($cache->data) && $cache->data !== NULL) {
       //   $data = $cache->data;
       // }
-      // else {
-        $this->engine = $this->searchui->getEngineInstance();
-        $this->server = $this->engine->getServerInstance();
-        $data = $this->renderEngineJson();
-        // Set cache for future requests.
-        // \Drupal::cache()->set(
-        //   $cid,
-        //   $data,
-        //   Cache::PERMANENT,
-        //   $this->searchui->getCacheTags()
-        // );
+      // else {.
+      $this->engine = $this->searchui->getEngineInstance();
+      $this->server = $this->engine->getServerInstance();
+      $data = $this->renderEngineJson();
+      // Set cache for future requests.
+      // \Drupal::cache()->set(
+      //   $cid,
+      //   $data,
+      //   Cache::PERMANENT,
+      //   $this->searchui->getCacheTags()
+      // );
       // }
     }
     return $data;

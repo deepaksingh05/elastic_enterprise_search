@@ -2,8 +2,6 @@
 
 namespace Drupal\appsearch;
 
-use Drupal\Core\Logger\LoggerChannelTrait;
-use Drupal\Core\Messenger\MessengerTrait;
 use Elastic\EnterpriseSearch\Client;
 use Elastic\EnterpriseSearch\AppSearch\Request\GetEngine;
 use Elastic\EnterpriseSearch\AppSearch\Request\ListEngines;
@@ -31,7 +29,7 @@ class AppSearchClient implements AppSearchClientInterface {
         'host' => $server->getHost(),
         'app-search' => [
           'token' => $server->getPrivateKey(),
-        ]
+        ],
       ]);
       $appSearch = $client->appSearch();
       self::$clients[$server->id()] = $appSearch;
@@ -56,7 +54,7 @@ class AppSearchClient implements AppSearchClientInterface {
           'token' => $privateKey,
         ],
       ]);
-      // @todo: Validate if this is enough to check if the connection is valid.
+      // @todo Validate if this is enough to check if the connection is valid.
       $appSearch = $client->appSearch();
       if ($engine) {
         $engine = $appSearch->getEngine(new GetEngine($engine));

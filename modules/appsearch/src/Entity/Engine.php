@@ -192,7 +192,7 @@ class Engine extends ConfigEntityBase implements EngineInterface {
     if (!empty($this->datasources())) {
       foreach ($this->datasources() as $bundle) {
         $entityFieldManager = \Drupal::service('entity_field.manager');
-        // @todo: Add support for other entity types.
+        // @todo Add support for other entity types.
         $fields = $entityFieldManager->getFieldDefinitions('node', $bundle);
         foreach ($fields as $key => $field) {
           if (!isset($collection[$key])) {
