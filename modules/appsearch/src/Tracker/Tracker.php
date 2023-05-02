@@ -320,7 +320,7 @@ class Tracker {
       if ($limit >= 0) {
         $select->range(0, $limit);
       }
-      $res = $select->execute()->fetchCol();
+
       return $select->execute()->fetchCol();
     }
     catch (\Exception $e) {
@@ -373,7 +373,7 @@ class Tracker {
       if ($datasource_id) {
         $select->condition('datasource', $datasource_id);
       }
-      $count = $select->countQuery()->execute()->fetchField();
+
       return (int) $select->countQuery()->execute()->fetchField();
     }
     catch (\Exception $e) {

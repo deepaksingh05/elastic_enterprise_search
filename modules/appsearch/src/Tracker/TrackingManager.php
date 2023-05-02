@@ -5,7 +5,7 @@ namespace Drupal\appsearch\Tracker;
 use Drupal\appsearch\Utility\Database;
 
 /**
- * Class TrackingManager.
+ * Class TrackingManager to handle tracking of indexed entities.
  */
 class TrackingManager {
 

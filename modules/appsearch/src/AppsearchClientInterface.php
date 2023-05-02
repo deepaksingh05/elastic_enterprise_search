@@ -3,7 +3,7 @@
 namespace Drupal\appsearch;
 
 /**
- * Interface AppSearchClientInterface.
+ * Interface AppSearchClientInterface for AppSearch client.
  */
 interface AppSearchClientInterface {
 

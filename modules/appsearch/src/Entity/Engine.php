@@ -282,7 +282,6 @@ class Engine extends ConfigEntityBase implements EngineInterface {
       try {
         $engine = $this->getClient()->getEngine(new GetEngine($this->id()));
         $engine = $engine->asArray();
-        // $this->getClient()->createEngine($this->id(), $this->getLanguage());
       }
       catch (\Exception $e) {
         \Drupal::logger('appsearch')->notice('Engine already exists on remote server - ' . $this->id());

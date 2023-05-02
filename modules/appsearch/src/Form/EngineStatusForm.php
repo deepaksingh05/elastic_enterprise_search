@@ -50,7 +50,6 @@ class EngineStatusForm extends FormBase {
     ];
     $batch_size = [
       '#type' => 'textfield',
-    // $index->getOption('cron_limit', $this->config('search_api.settings')->get('default_cron_limit')),
       '#default_value' => 100,
       '#size' => 4,
       '#attributes' => [
