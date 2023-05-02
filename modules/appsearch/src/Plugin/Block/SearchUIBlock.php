@@ -94,9 +94,10 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
    */
   public function getSearchUiSettings() {
     $collection = [];
-    // $uis = \Drupal::entityTypeManager()->getStorage('appsearch_searchui')->loadMultiple();
+    /** @var \Drupal\appsearch\Entity\SearchUi[] $uis */
     $uis = $this->entityTypeManager->getStorage('appsearch_searchui')->loadMultiple();
     foreach ($uis as $ui) {
+      /** @var \Drupal\appsearch\Engine\EngineInterface $engine */
       $engine = $ui->getEngineInstance();
       if ($engine) {
         $server = $engine->getServerInstance();
@@ -124,16 +125,10 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
    * {@inheritdoc}
    */
   public function build() {
-    $seachui_settings = '';
     $config = $this->getConfiguration();
-    $block = (isset($config['block_attr'])) ? $config['block_attr'] : NULL;
-    if ($block) {
-      $seachui_settings = $config['block_attr']->get('field_select_search_ui_settings')->getValue()[0]['value'];
-    }
-    else {
-      $seachui_settings = $this->configuration['searchui_settings'];
-    }
+    $seachui_settings = $config['searchui_settings'];
     $engine_data = $this->buildEngineJson($seachui_settings);
+
     $build = [];
     $build['#theme'] = 'searchui_block';
     $build['#content'][] = $seachui_settings;
@@ -160,43 +155,17 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
   /**
    * {@inheritdoc}
    */
-  public function buildEngineJson($reference_ui_config_name) {
-    $data = NULL;
-    if (!empty($reference_ui_config_name)) {
-      $this->searchui = \Drupal::entityTypeManager()
-        ->getStorage('appsearch_searchui')
-        ->load($reference_ui_config_name);
-      // $this->searchui = $this->entityTypeManager
-      //   ->getStorage('appsearch_searchui')
-      //   ->load($reference_ui_config_name);
-      $cid = $this->searchui->id() . $this->searchui->getEngine();
-      $cache = \Drupal::cache()->get($cid);
-      // Load from cache if available.
-      // if (isset($cache->data) && $cache->data !== NULL) {
-      //   $data = $cache->data;
-      // }
-      // else {.
-      $this->engine = $this->searchui->getEngineInstance();
-      $this->server = $this->engine->getServerInstance();
-      $data = $this->renderEngineJson();
-      // Set cache for future requests.
-      // \Drupal::cache()->set(
-      //   $cid,
-      //   $data,
-      //   Cache::PERMANENT,
-      //   $this->searchui->getCacheTags()
-      // );
-      // }
-    }
-    return $data;
-  }
+  public function buildEngineJson($seachui_settings) {
+    /** @var \Drupal\appsearch\Entity\SearchUi $searchui */
+    $this->searchui = $this->entityTypeManager
+      ->getStorage('appsearch_searchui')
+      ->load($seachui_settings);
 
-  /**
-   * {@inheritdoc}
-   */
-  public function renderEngineJson() {
-    $engine_fields = $this->engine->getEngineFields();
-    $engine_fields_key = $this->engine->getEngineFields(TRUE);
+    /** @var \Drupal\appsearch\Engine\EngineInterface $engine */
+    $engine = $this->searchui->getEngineInstance();
+    $server = $engine->getServerInstance();
+    $engine_fields = $engine->getEngineFields();
+    $engine_fields_key = $engine->getEngineFields(TRUE);
     $field_facets = $field_sort = [];
     $sorts = $this->searchui->getFieldsSort();
     $searchables = $this->searchui->getFieldsFilterSearchable();
@@ -226,9 +195,9 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
     $disjunctives = $this->searchui->getFieldsFilterDisjunctive();
     return [
       'json' => [
-        'engineName' => $this->engine->id(),
-        'endpointBase' => $this->server->getHost(),
-        'searchKey' => $this->server->getSearchKey(),
+        'engineName' => $engine->id(),
+        'endpointBase' => $server->getHost(),
+        'searchKey' => $server->getSearchKey(),
         // Create an array from resultFields where key is the field name and
         // value is object with raw key.
         'resultFields' => array_combine($engine_fields_key, array_fill(0, count($engine_fields_key), ['raw' => (object) []])),

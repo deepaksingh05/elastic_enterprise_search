@@ -77,3 +77,5 @@ To make any changes to the Search UI App
 1. Add test connection feature on server page.
 1. Remove dependency on pathauto and search api module.
 1. Add support for other entities apart from nodes.
+1. Add support for elastic Date field that is being being indexed as number as of now.
+1. Add support for both asec and desc sort filters.

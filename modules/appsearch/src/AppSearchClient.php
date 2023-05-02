@@ -13,6 +13,7 @@ class AppSearchClient implements AppSearchClientInterface {
 
   /**
    * @var array
+   *  The AppSearch client instances.
    */
   protected static $clients;
 

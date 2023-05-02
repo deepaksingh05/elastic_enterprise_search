@@ -4,6 +4,7 @@ namespace Drupal\appsearch\Form;
 
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Messenger\MessengerTrait;
 
 /**
  * Class EngineSchema for engine schema form.
@@ -48,9 +49,7 @@ class EngineSchema extends FormBase {
    * {@inheritdoc}
    */
   public function validateForm(array &$form, FormStateInterface $form_state) {
-    foreach ($form_state->getValues() as $key => $value) {
-      // @todo Validate fields.
-    }
+    // @todo Validate fields.
     parent::validateForm($form, $form_state);
   }
 

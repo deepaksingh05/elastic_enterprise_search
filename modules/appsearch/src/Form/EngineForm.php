@@ -28,7 +28,7 @@ class EngineForm extends EntityForm {
   protected $appSearchClient;
 
   /**
-   * Constructs a ContentEntityForm object.
+   * Constructs a ConfigEntityForm object.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
    *   The entity type manager.
@@ -120,7 +120,7 @@ class EngineForm extends EntityForm {
   }
 
   /**
-   *
+   * The engine list update callback.
    */
   public function updateEngineList(array &$form, FormStateInterface $form_state) {
     return $form['engine'];

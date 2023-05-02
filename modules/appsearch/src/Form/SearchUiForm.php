@@ -17,6 +17,7 @@ class SearchUiForm extends EntityForm {
   public function form(array $form, FormStateInterface $form_state) {
     $form = parent::form($form, $form_state);
 
+    /** @var \Drupal\appsearch\Entity\SearchUi $appsearch_searchui */
     $appsearch_searchui = $this->entity;
 
     $form['label'] = [
@@ -204,6 +205,7 @@ class SearchUiForm extends EntityForm {
 
     if ($name) {
       // $engine = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->load($name);
+      /** @var \Drupal\appsearch\Entity\AppsearchEngine $engine */
       $engine = $this->entityTypeManager->getStorage('appsearch_engine')->load($name);
       $schema_items = $engine->getClient()->getSchema(new GetSchema($name));
       $schema_items = $schema_items->asArray();
@@ -231,12 +233,9 @@ class SearchUiForm extends EntityForm {
    * {@inheritdoc}
    */
   public function save(array $form, FormStateInterface $form_state) {
-
+    /** @var \Drupal\appsearch\Entity\AppsearchSearchUiInterface $appsearch_searchui */
     $appsearch_searchui = $this->entity;
-
     $status = $appsearch_searchui->save();
-    $cid = $appsearch_searchui->id() . $appsearch_searchui->getEngine();
-    \Drupal::cache()->set($cid, NULL);
 
     switch ($status) {
       case SAVED_NEW:
@@ -257,11 +256,10 @@ class SearchUiForm extends EntityForm {
    * {@inheritdoc}
    */
   public function getActiveEngines() {
-    // $engines = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->loadMultiple();
+    /** @var \Drupal\appsearch\Entity\AppsearchEngine[] $engines */
     $engines = $this->entityTypeManager->getStorage('appsearch_engine')->loadMultiple();
 
     $engine_collection = [];
-
     foreach ($engines as $key => $engine) {
       $server = $engine->getServerInstance();
       if ($server->status() && $server->isAvailable()) {

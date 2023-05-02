@@ -5,7 +5,7 @@ namespace Drupal\appsearch\Tracker;
 use Drupal\appsearch\Utility\Common;
 
 /**
- * Class TrackerService.
+ * Class TrackerService provides a service for tracking items to be indexed.
  */
 class Tracker {
 
