@@ -121,7 +121,7 @@ class ServerListBuilder extends ConfigEntityListBuilder {
    */
   public function loadGroups() {
     $servers = \Drupal::entityTypeManager()->getStorage('appsearch_server')->loadMultiple();
-    /** @var \Drupal\search_api\ServerInterface[] $servers */
+    /** @var \Drupal\elastic_enterprise_search\ServerInterface[] $servers */
     $engines = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->loadMultiple();
 
     $this->sortByStatusThenAlphabetically($engines);

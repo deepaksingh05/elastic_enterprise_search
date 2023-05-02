@@ -1,6 +1,7 @@
-import AppSearchAPIConnector from "@elastic/search-ui-app-search-connector";
 import React from "react";
+import AppSearchAPIConnector from "@elastic/search-ui-app-search-connector";
 import {appConfig} from './env_setup';
+import {getComponent} from "./utils";
 import {
   ErrorBoundary,
   Facet,
@@ -22,8 +23,9 @@ import {
 import "@elastic/react-search-ui-views/lib/styles/styles.css";
 import { SearchDriverOptions } from "@elastic/search-ui";
 
+const ResultView = getComponent("ResultView");
 // const appConfig = {
-//     "engineName": "testlocalengine",
+//     "engineName": "localglobalsearchengine",
 //     "endpointBase": "https://dev-eps.foundationservices.crohnscolitisfoundation.org",
 //     "searchKey": "search-zh61j1dr67dj3p9a7fqks9n7",
 //     "resultFields": {
@@ -33,10 +35,19 @@ import { SearchDriverOptions } from "@elastic/search-ui";
 //         "changed": {
 //             "raw": {}
 //         },
+//         "comment": {
+//             "raw": {}
+//         },
 //         "created": {
 //             "raw": {}
 //         },
 //         "default_langcode": {
+//             "raw": {}
+//         },
+//         "field_image": {
+//             "raw": {}
+//         },
+//         "field_tags": {
 //             "raw": {}
 //         },
 //         "langcode": {
@@ -82,120 +93,51 @@ import { SearchDriverOptions } from "@elastic/search-ui";
 //             "raw": {}
 //         },
 //         "uid": {
+//             "raw": {}
+//         },
+//         "vid": {
 //             "raw": {}
 //         }
 //     },
 //     "sortFields": [
 //         {
-//             "title": "Content type",
-//             "field": "type"
+//             "name": "Relevance",
+//             "value": []
+//         },
+//         {
+//             "name": "Title",
+//             "value": [
+//                 {
+//                     "field": "title",
+//                     "direction": "asc"
+//                 }
+//             ]
+//         },
+//         {
+//             "name": "Authored on",
+//             "value": [
+//                 {
+//                     "field": "created",
+//                     "direction": "asc"
+//                 }
+//             ]
 //         }
 //     ],
 //     "facets": {
-//         "nid": {
-//             "type": "value"
-//         },
-//         "body": {
-//             "type": "value"
-//         },
-//         "revision_translation_affected": {
-//             "type": "value"
-//         },
-//         "title": {
-//             "type": "value"
-//         },
 //         "type": {
-//             "type": "value"
-//         },
-//         "revision_uid": {
-//             "type": "value"
-//         },
-//         "langcode": {
-//             "type": "value"
-//         },
-//         "path": {
-//             "type": "value"
-//         },
-//         "promote": {
-//             "type": "value"
-//         },
-//         "uid": {
-//             "type": "value"
-//         },
-//         "revision_timestamp": {
-//             "type": "value"
-//         },
-//         "revision_log": {
-//             "type": "value"
-//         },
-//         "menu_link": {
-//             "type": "value"
-//         },
-//         "revision_default": {
-//             "type": "value"
-//         },
-//         "created": {
-//             "type": "value"
-//         },
-//         "default_langcode": {
-//             "type": "value"
-//         },
-//         "sticky": {
-//             "type": "value"
-//         },
-//         "changed": {
-//             "type": "value"
-//         },
-//         "status": {
 //             "type": "value"
 //         }
 //     },
 //     "disjunctive": [
-//         "type",
-//         "nid",
-//         "body",
-//         "revision_translation_affected",
-//         "title",
-//         "revision_uid",
-//         "langcode",
-//         "path",
-//         "promote",
-//         "uid",
-//         "revision_timestamp",
-//         "revision_log",
-//         "menu_link",
-//         "revision_default",
-//         "created",
-//         "default_langcode",
-//         "sticky",
-//         "changed",
-//         "status"
+//         "type"
 //     ],
 //     "titleField": "title",
-//     "urlField": "title",
+//     "urlField": "path",
 //     "_ctags": [
-//         "config:appsearch.appsearch_searchui.global_search_ui"
+//         "config:appsearch.appsearch_searchui.global_search_ui_local"
 //     ],
 //     "searchables": {
-//         "type": "type",
-//         "nid": 0,
-//         "body": 0,
-//         "revision_translation_affected": 0,
-//         "title": 0,
-//         "revision_uid": 0,
-//         "langcode": 0,
-//         "path": 0,
-//         "promote": 0,
-//         "uid": 0,
-//         "revision_timestamp": 0,
-//         "revision_log": 0,
-//         "menu_link": 0,
-//         "revision_default": 0,
-//         "created": 0,
-//         "default_langcode": 0,
-//         "sticky": 0,
-//         "changed": 0,
-//         "status": 0
+//         "type": "type"
 //     }
 // };
 
@@ -307,50 +249,58 @@ const config: SearchDriverOptions = {
     //   }
     // }
   },
-  // autocompleteQuery: {
-  //   results: {
-  //     resultsPerPage: 5,
-  //     result_fields: {
-  //       title: {
-  //         snippet: {
-  //           size: 100,
-  //           fallback: true
-  //         }
-  //       },
-  //       nps_link: {
-  //         raw: {}
-  //       }
-  //     }
-  //   },
-  //   suggestions: {
-  //     types: {
-  //       documents: {
-  //         fields: ["title"]
-  //       }
-  //     },
-  //     size: 4
-  //   }
-  // }
-};
-
-const SORT_OPTIONS = [
-  {
-    name: "Relevance",
-    value: []
-  },
-  {
-    name: "Title",
-    value: [
-      {
-        field: "title",
-        direction: "asc"
+  autocompleteQuery: {
+    results: {
+      resultsPerPage: 5,
+      result_fields: {
+        title: {
+          snippet: {
+            size: 100,
+            fallback: true,
+          }
+        },
+        // body: {
+        //   raw: {}
+        // }
       }
-    ]
-  },
-];
+    },
+    suggestions: {
+      types: {
+        documents: {
+          fields: ["title"]
+        }
+      },
+      size: 5
+    }
+  }
+};
+const SORT_OPTIONS = appConfig.sortFields;
+// const SORT_OPTIONS = [
+//     {
+//         "name": "Relevance",
+//         "value": []
+//     },
+//     {
+//         "name": "Title",
+//         "value": [
+//             {
+//                 "field": "title",
+//                 "direction": "asc"
+//             }
+//         ]
+//     },
+//     {
+//         "name": "Authored on",
+//         "value": [
+//             {
+//                 "field": "created",
+//                 "direction": "asc"
+//             }
+//         ]
+//     }
+// ];
 
 export default function App() {
-  console.log(appConfig);
   return (
     <SearchProvider config={config}>
       <WithSearch
@@ -363,7 +313,21 @@ export default function App() {
             <div className="App">
               <ErrorBoundary>
                 <Layout
-                  header={<SearchBox debounceLength={0} />}
+                  header={
+                    <SearchBox
+                      autocompleteMinimumCharacters={3}
+                      autocompleteResults={{
+                        linkTarget: "_blank",
+                        sectionTitle: "Results",
+                        titleField: "title",
+                        urlField: "title",
+                        shouldTrackClickThrough: true,
+                        clickThroughTags: ["test"]
+                      }}
+                      autocompleteSuggestions={true}
+                      debounceLength={0}
+                    />
+                  }
                   sideContent={
                     <div>
                       {wasSearched && (
@@ -389,10 +353,11 @@ export default function App() {
                   }
                   bodyContent={
                     <Results
-                      titleField="title"
-                      urlField="nps_link"
+                      titleField={appConfig.titleField}
+                      urlField={appConfig.urlField}
                       thumbnailField="image_url"
-                      shouldTrackClickThrough
+                      resultView={ResultView}
+                      shouldTrackClickThrough={true}
                     />
                   }
                   bodyHeader={

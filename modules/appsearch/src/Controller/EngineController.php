@@ -14,7 +14,7 @@ class EngineController extends ControllerBase {
   /**
    * Returns the page title for an engine's "View" tab.
    *
-   * @param \Drupal\search_api\EngineInterface $appsearch_engine
+   * @param \Drupal\elastic_enterprise_search\EngineInterface $appsearch_engine
    *   The index that is displayed.
    *
    * @return string

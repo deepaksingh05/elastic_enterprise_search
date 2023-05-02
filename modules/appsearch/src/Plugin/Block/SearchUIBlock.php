@@ -200,15 +200,21 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
     $field_facets = $field_sort = [];
     $sorts = $this->searchui->getFieldsSort();
     $searchables = $this->searchui->getFieldsFilterSearchable();
+    $field_sort[] = [
+      'name' => $this->t('Relevance'),
+      'value' => [],
+    ];
     foreach ($sorts as $sort) {
       $field_sort[] = [
-        'title' => $engine_fields[$sort]['label'],
-        'field' => $sort,
+        'name' => $engine_fields[$sort]['label'],
+        'value' => [[
+          'field' => $sort,
+          'direction' => 'asc',
+        ]],
       ];
     }
-    // $facets = $this->searchui->getFieldsFilter();
+    $facets = $this->searchui->getFieldsFilter();
     $facets = $this->searchui->getFieldsFilterSearchable();
-    dpm($facets);
     foreach ($facets as $facet) {
       if ($facet != 0) {
         $field_facets[$facet] = [
