@@ -12,8 +12,9 @@ use Elastic\EnterpriseSearch\AppSearch\Request\ListEngines;
 class AppSearchClient implements AppSearchClientInterface {
 
   /**
+   * The AppSearch client instance.
+   *
    * @var array
-   *  The AppSearch client instances.
    */
   protected static $clients;
 

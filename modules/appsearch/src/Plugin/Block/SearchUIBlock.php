@@ -187,9 +187,11 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
 
     $facets = $this->searchui->getFieldsFilterSearchable();
     foreach ($facets as $facet) {
-      $field_facets[$facet] = [
-        'type' => 'value',
-      ];
+      if ($facet) {
+        $field_facets[$facet] = [
+          'type' => 'value',
+        ];
+      }
     }
 
     $disjunctives = $this->searchui->getFieldsFilterDisjunctive();

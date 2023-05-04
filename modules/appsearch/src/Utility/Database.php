@@ -110,6 +110,15 @@ class Database {
         $response[$name] = ImageStyle::load('medium')->buildUrl($field->entity->getFileUri());
         break;
 
+      // If created or changed field then convert timestamp to ISO 8601 format.
+      // @See https://www.elastic.co/guide/en/elasticsearch/reference/current/date.html#date-epoch-seconds
+      case 'created':
+      case 'changed':
+        $timestamp = $field->getString();
+        $dt = new \DateTime("@$timestamp");
+        $response[$name] = $dt->format('c');
+        break;
+
       default:
         $response[$name] = html_entity_decode($field->getString());
     }

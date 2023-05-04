@@ -318,8 +318,6 @@ class Engine extends ConfigEntityBase implements EngineInterface {
    */
   public function indexDocuments(array $documents) {
     $indexable_docs = [];
-    $path = \Drupal::request()->getHost();
-    \Drupal::logger('appsearch')->notice('Indexed ' . $this->id() . ' from ' . $path);
     foreach ($documents as $document) {
       $doc = new Document($document['id']);
       unset($document['id']);
@@ -329,8 +327,15 @@ class Engine extends ConfigEntityBase implements EngineInterface {
       array_push($indexable_docs, $doc);
       unset($doc);
     }
-    $result = $this->getClient()->indexDocuments(new IndexDocuments($this->id(), $indexable_docs));
-    return $result;
+    try {
+      $result = $this->getClient()->indexDocuments(new IndexDocuments($this->id(), $indexable_docs));
+      $path = \Drupal::request()->getHost();
+      \Drupal::logger('appsearch')->notice('Indexed ' . $this->id() . ' from ' . $path);
+      return $result;
+    }
+    catch (\Exception $e) {
+      \Drupal::logger('appsearch')->error($e->getMessage());
+    }
   }
 
   /**

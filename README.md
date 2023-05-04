@@ -62,7 +62,6 @@ This module uses [https://github.com/elastic/enterprise-search-php](https://gith
 
 Elastic Enterprise Search provides the ability to index a maximum of 64 fields in each document. There is no option to delete the previously indexed field. You have to delete the complete engine and recreate the new one with the new schema
 
-
 ## UI or App changes
 
 To make any changes to the Search UI App

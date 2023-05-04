@@ -72,13 +72,10 @@ class BatchHelper {
         $context['message'] = 'Processing node items to index ' . $nid;
       }
       if (!empty($indexNodeCollection)) {
-        $result = $engine->indexDocuments($indexNodeCollection);
-
-        \Drupal::logger('appsearch')->notice(json_encode($result));
+        $engine->indexDocuments($indexNodeCollection);
       }
 
       $engine->getTrackerInstance()->trackItemsIndexed($process_nodes);
-
       if ($context['sandbox']['progress'] != $context['sandbox']['max']) {
         $context['finished'] = ($context['sandbox']['progress'] / $context['sandbox']['max']);
       }
