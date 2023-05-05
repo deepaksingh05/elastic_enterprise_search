@@ -2,6 +2,7 @@
 // app. This file is used to set the appConfig variable so that it can be used
 // in node when building the app. In browser it will pick up the value from
 // window.appConfig.
+window.appConfig = window.appConfig || {};
 export const appConfig = {
   searchKey : window?.appConfig?.searchKey,
   engineName: window?.appConfig?.engineName,

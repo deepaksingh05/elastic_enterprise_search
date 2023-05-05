@@ -127,6 +127,23 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
   public function build() {
     $config = $this->getConfiguration();
     $seachui_settings = $config['searchui_settings'];
+    /** @var \Drupal\appsearch\Entity\SearchUi $searchui */
+    $this->searchui = $this->entityTypeManager
+      ->getStorage('appsearch_searchui')
+      ->load($seachui_settings);
+
+    // If searchui config entity is deleted that is being used in block config
+    // then show message to admin to update block  with the block id and return
+    // empty array.
+    if (!$this->searchui) {
+      $this->messenger()->addWarning(
+        $this->t('The Search UI config entity with id %id is deleted. Please update the appsearch search ui block with new settings.', [
+          '%id' => $seachui_settings,
+        ])
+      );
+      return [];
+    }
+
     $engine_data = $this->buildEngineJson($seachui_settings);
 
     $build = [];
@@ -156,11 +173,6 @@ class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface
    * {@inheritdoc}
    */
   public function buildEngineJson($seachui_settings) {
-    /** @var \Drupal\appsearch\Entity\SearchUi $searchui */
-    $this->searchui = $this->entityTypeManager
-      ->getStorage('appsearch_searchui')
-      ->load($seachui_settings);
-
     /** @var \Drupal\appsearch\Engine\EngineInterface $engine */
     $engine = $this->searchui->getEngineInstance();
     $server = $engine->getServerInstance();

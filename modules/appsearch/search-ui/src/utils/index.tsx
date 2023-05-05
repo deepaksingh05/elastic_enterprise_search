@@ -3,11 +3,11 @@
 // fallback to the original component.
 export const getComponent = (componentName: string) => {
   try {
-    return require(`../components-overrides/${componentName}`).default;
+    return require(`../searchui-components-override/${componentName}`).default;
   } catch (e) {
     // eslint-disable-next-line no-console
     console.warn(
-      `Component ${componentName} is not available under components-overrides folder. Using default component.`
+      `Component ${componentName} is not available under searchui-components-override folder. Using default component.`
     );
     return require(`../components/${componentName}`).default;
   }
