@@ -51,7 +51,7 @@ class Common {
    * {@inheritdoc}
    */
   public static function createCombinedId($entity) {
-    return $entity->getEntityTypeId() . DATASOURCE_ID_SEPARATOR . $entity->bundle() . DATASOURCE_ID_SEPARATOR  . $entity->id() . ':' . $entity->language;
+    return $entity->getEntityTypeId() . ':' . $entity->bundle() . DATASOURCE_ID_SEPARATOR  . $entity->id() . ':' . $entity->language;
   }
 
   /**

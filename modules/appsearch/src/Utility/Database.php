@@ -62,6 +62,7 @@ class Database {
       case 'file':
       case 'path_alias':
       case 'user':
+      case 'node':
         $query->condition('status', 1);
         break;
       case 'shortcut':
@@ -69,7 +70,6 @@ class Database {
         break;
       default:
         $query->condition('type', $bundle, 'IN');
-        $query->condition('status', 1);
       }
       $result = $query->execute();
 
