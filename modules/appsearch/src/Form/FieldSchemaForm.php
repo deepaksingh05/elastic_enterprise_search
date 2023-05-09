@@ -133,9 +133,13 @@ class FieldSchemaForm extends EntityForm {
         '#required' => TRUE,
         '#size' => 35,
       ];
+      $markup = "";
+      foreach ($field['appears_in'] as $ent_type=>$bundle) {
+        $markup .= $ent_type . ': ' . implode(", ", $bundle) . '<br/>';
+      }
 
       $build['fields'][$key]['appears_in'] = [
-        '#markup' => Html::escape(implode(', ', $field['appears_in'])),
+        '#markup' => $markup,
       ];
 
       $build['fields'][$key]['type'] = [
@@ -185,7 +189,6 @@ class FieldSchemaForm extends EntityForm {
     $field_values = $form_state->getValue('fields', []);
 
     $engine->setSchema($this->formatSchema($field_values));
-
     $status = $engine->save();
 
     if ($status) {

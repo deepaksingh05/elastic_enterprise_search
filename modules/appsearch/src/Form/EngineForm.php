@@ -7,6 +7,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\appsearch\AppSearchClientInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Drupal\Core\Entity\ContentEntityType;
 
 /**
  * Class EngineForm for engine config entity.
@@ -105,19 +106,23 @@ class EngineForm extends EntityForm {
       '#required' => TRUE,
     ];
 
-    $form['datasources'] = [
-      '#type' => 'select',
-      '#title' => $this->t('Select content type'),
-      '#multiple' => TRUE,
-      '#size' => 20,
-      '#options' => $this->getAvailbleContentTypes(),
-      '#default_value' => $engine->datasources(),
-      '#description' => $this->t("Select from the available content types to be index on engine"),
-      '#required' => TRUE,
-      '#attributes' => [
-        'style' => 'width: 50em;',
-      ],
-    ];
+    // Option to select all content entities for indexing
+    // Get all Content entities
+    $dataSources = $this->getContentEntities();
+    $form['datasources']['#tree'] = TRUE;
+    $form['datasources']['#type'] = 'fieldset';
+    $form['datasources']['#required'] = TRUE;
+    $form['datasources']['#title'] = $this->t('Select all content to be indexed on Elastic Appsearch search engine');
+    $default_values = $engine->datasources();
+    foreach ($dataSources as $key=>$value) {
+      $form['datasources'][$key] = [
+        '#type' => 'checkboxes',
+        '#title' => $this->t($value),
+        '#multiple' => TRUE,
+        '#options' => $this->getentityBundles($key),
+        '#default_value' => $default_values[$key]? $default_values[$key] : "",
+      ];
+    }
 
     $form['status'] = [
       '#type' => 'checkbox',
@@ -131,18 +136,38 @@ class EngineForm extends EntityForm {
   }
 
   /**
-   * The engine list update callback.
+   * Fetch all content entities
    */
-  public function updateEngineList(array &$form, FormStateInterface $form_state) {
-    return $form['engine'];
+  public function getContentEntities() {
+    $entity_type_definations =  \Drupal::entityTypeManager()->getDefinitions();
+    $entity_list = [];
+    foreach ($entity_type_definations as $key=>$value){
+      if ($value instanceof \Drupal\Core\Entity\ContentEntityType){
+        $entity_list[$key] = $value->getBundleLabel();
+      }
+    }
+    return $entity_list;
   }
+
+  /**
+   * Fetch Entity Bundles for entity type
+   */
+  public function getentityBundles($entity_type) {
+    $bundles = \Drupal::service('entity_type.bundle.info')->getBundleInfo($entity_type);
+    $bundle_list = [];
+    foreach($bundles as $key=>$value) {
+      $bundle_list[$key] = $value['label'];
+    }
+    return $bundle_list;
+  }
+
 
   /**
    * Fetch available content types available in system.
    */
   public function getAvailbleContentTypes() {
-    // @todo Add support for other entity types.
-    $node_types = $this->entityTypeManager->getStorage('node_type')->loadMultiple();
+
+    $node_types = NodeType::loadMultiple();
     // If you need to display them in a drop down:
     $types = [];
     foreach ($node_types as $node_type) {

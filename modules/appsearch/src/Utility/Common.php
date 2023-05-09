@@ -50,10 +50,8 @@ class Common {
   /**
    * {@inheritdoc}
    */
-  public static function createCombinedId($node) {
-
-    return $node->type . DATASOURCE_ID_SEPARATOR . $node->nid . ':' . $node->langcode;
-
+  public static function createCombinedId($entity) {
+    return $entity->getEntityTypeId() . DATASOURCE_ID_SEPARATOR . $entity->bundle() . DATASOURCE_ID_SEPARATOR  . $entity->id() . ':' . $entity->language;
   }
 
   /**
@@ -61,7 +59,7 @@ class Common {
    */
   public static function splitCombinedId($combined_id) {
     if (strpos($combined_id, DATASOURCE_ID_SEPARATOR) !== FALSE) {
-      return explode(DATASOURCE_ID_SEPARATOR, $combined_id, 2);
+      return explode(DATASOURCE_ID_SEPARATOR, $combined_id, 3);
     }
     return [NULL, $combined_id];
   }
