@@ -45,6 +45,60 @@ class Database {
   /**
    * {@inheritdoc}
    */
+  public static function getEntities($datasources) {
+    $collection = [];
+    foreach($datasources as $entity_type=>$bundle) {
+      $query = \Drupal::entityQuery($entity_type);
+      switch($entity_type) {
+      case 'comment':
+        $query->condition('comment_type', $bundle, 'IN');
+        $query->condition('status', 1);
+        break;
+      case 'taxonomy_term':
+        $query->condition('vid', $bundle, 'IN');
+        $query->condition('status', 1);
+        break;
+      case 'contact_message':
+      case 'file':
+      case 'path_alias':
+      case 'user':
+        $query->condition('status', 1);
+        break;
+      case 'shortcut':
+      case 'menu_link_content':
+        break;
+      default:
+        $query->condition('type', $bundle, 'IN');
+        $query->condition('status', 1);
+      }
+      $result = $query->execute();
+
+        foreach ($result as $entity_id) {
+          $entity = \Drupal::service('entity_type.manager')->getStorage($entity_type)->load($entity_id);
+
+          $collection[] = Common::createCombinedId($entity);
+        }
+        unset($query);
+    }
+
+    // $collection = [];
+    // $query = \Drupal::database()->select('node_field_data', 'n')
+    //   ->fields('n', ['type', 'nid', 'langcode'])
+    //   ->condition('n.type', $datasources, 'IN')
+    //   ->condition('n.status', 1, '=')
+    //   ->execute();
+
+    // foreach ($query as $node) {
+    //   $collection[] = Common::createCombinedId($node);
+    // }
+
+    return $collection;
+
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public static function filterNodeId($node_id) {
     return filter_var($node_id, FILTER_SANITIZE_NUMBER_INT);
   }

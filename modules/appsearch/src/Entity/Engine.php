@@ -190,15 +190,16 @@ class Engine extends ConfigEntityBase implements EngineInterface {
   public function getDataSourcesFields() {
     $collection = [];
     if (!empty($this->datasources())) {
-      foreach ($this->datasources() as $bundle) {
-        $entityFieldManager = \Drupal::service('entity_field.manager');
-        // @todo Add support for other entity types.
-        $fields = $entityFieldManager->getFieldDefinitions('node', $bundle);
-        foreach ($fields as $key => $field) {
-          if (!isset($collection[$key])) {
-            $collection[$key]['field'] = $field;
+      foreach ($this->datasources() as $entity_type=>$bundles) {
+        foreach ($bundles as $bundle){
+          $entityFieldManager = \Drupal::service('entity_field.manager');
+          $fields = $entityFieldManager->getFieldDefinitions($entity_type, $bundle);
+          foreach ($fields as $key => $field) {
+            if (!isset($collection[$key])) {
+              $collection[$key]['field'] = $field;
+            }
+            $collection[$key]['appears_in'][$entity_type][] = $bundle;
           }
-          $collection[$key]['appears_in'][] = $bundle;
         }
       }
     }
@@ -308,9 +309,9 @@ class Engine extends ConfigEntityBase implements EngineInterface {
    * {@inheritdoc}
    */
   public function setItemsTrackable() {
-    $nodes = Database::getNodes($this->datasources());
+    $entities = Database::getEntities($this->datasources());
     $this->getTrackerInstance()->trackAllItemsDeleted();
-    $this->getTrackerInstance()->trackItemsInserted($nodes);
+    $this->getTrackerInstance()->trackItemsInserted($entities);
   }
 
   /**
