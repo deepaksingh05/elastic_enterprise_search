@@ -193,9 +193,11 @@ class FieldSchemaForm extends EntityForm {
       if ($engine->getServerInstance()->isAvailable()) {
         $schema = new SchemaUpdateRequest();
         foreach ($field_values as $field => $field_settings) {
-          $schema->$field = $field_settings['type'];
+          // Create/Update schema for only enabled fields.
+          if ($field_settings['enable']) {
+            $schema->$field = $field_settings['type'];
+          }
         }
-        // dd($engine->getEngine());
         $engine->getClient()->putSchema(new PutSchema($engine->getEngine(), $schema));
       }
     }
