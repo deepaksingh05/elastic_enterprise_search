@@ -267,7 +267,7 @@ class Engine extends ConfigEntityBase implements EngineInterface {
     if (!$elasticlient) {
       return;
     }
-    $engine = $elasticlient->getEngine(new GetEngine($this->id()));
+    $engine = $elasticlient->getEngine(new GetEngine($this->getEngine()));
 
     if ($engine) {
       return $engine->asArray();
@@ -280,11 +280,11 @@ class Engine extends ConfigEntityBase implements EngineInterface {
   public function preSave(EntityStorageInterface $storage) {
     if ($this->isNew()) {
       try {
-        $engine = $this->getClient()->getEngine(new GetEngine($this->id()));
+        $engine = $this->getClient()->getEngine(new GetEngine($this->getEngine()));
         $engine = $engine->asArray();
       }
       catch (\Exception $e) {
-        \Drupal::logger('appsearch')->notice('Engine already exists on remote server - ' . $this->id());
+        \Drupal::logger('appsearch')->notice('Engine already exists on remote server - ' . $this->getEngine());
       }
     }
   }
@@ -328,9 +328,9 @@ class Engine extends ConfigEntityBase implements EngineInterface {
       unset($doc);
     }
     try {
-      $result = $this->getClient()->indexDocuments(new IndexDocuments($this->id(), $indexable_docs));
+      $result = $this->getClient()->indexDocuments(new IndexDocuments($this->getEngine(), $indexable_docs));
       $path = \Drupal::request()->getHost();
-      \Drupal::logger('appsearch')->notice('Indexed ' . $this->id() . ' from ' . $path);
+      \Drupal::logger('appsearch')->notice('Indexed ' . $this->getEngine() . ' from ' . $path);
       return $result;
     }
     catch (\Exception $e) {
@@ -342,14 +342,14 @@ class Engine extends ConfigEntityBase implements EngineInterface {
    * {@inheritdoc}
    */
   public function listDocuments() {
-    return $this->getClient()->listDocuments(new ListDocuments($this->id()));
+    return $this->getClient()->listDocuments(new ListDocuments($this->getEngine()));
   }
 
   /**
    * {@inheritdoc}
    */
   public function deleteDocuments($documents) {
-    return $this->getClient()->deleteDocuments(new DeleteDocuments($this->id(), $documents));
+    return $this->getClient()->deleteDocuments(new DeleteDocuments($this->getEngine(), $documents));
   }
 
   /**

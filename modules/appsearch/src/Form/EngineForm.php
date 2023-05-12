@@ -57,7 +57,26 @@ class EngineForm extends EntityForm {
   public function form(array $form, FormStateInterface $form_state, $appsearch_server = NULL, $appsearch_engine = NULL) {
     $form = parent::form($form, $form_state);
 
+    /** @var \Drupal\appsearch\Entity\Engine $engine */
     $engine = $this->entity;
+    $form['label'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Label'),
+      '#maxlength' => 255,
+      '#default_value' => $engine->label(),
+      '#description' => $this->t('Label for the Server.'),
+      '#required' => TRUE,
+    ];
+
+    $form['id'] = [
+      '#type' => 'machine_name',
+      '#default_value' => $engine->id(),
+      '#machine_name' => [
+        'exists' => '\Drupal\appsearch\Entity\Engine::load',
+      ],
+      '#disabled' => !$engine->isNew(),
+    ];
+
     $form['server'] = [
       '#type' => 'select',
       '#title' => $this->t('Select Server'),
@@ -73,15 +92,7 @@ class EngineForm extends EntityForm {
       ],
     ];
 
-    // If this is edit operation then get the non existing engines and add the
-    // current engine to the list.
-    if ($engine->id()) {
-      $engine_options = $this->getNonExistingEngines() + [$engine->getEngine() => $engine->getEngine()];
-    }
-    else {
-      $engine_options = $this->getNonExistingEngines();
-    }
-
+    $engine_options = $this->getEngineNameListAssoc();
     $form['engine'] = [
       '#prefix' => '<div id="engine-list">',
       '#suffix' => '</div>',
@@ -162,8 +173,6 @@ class EngineForm extends EntityForm {
   public function save(array $form, FormStateInterface $form_state) {
     // Set entity label and id same as engine name.
     $engine = $this->entity;
-    $engine->set('label', $engine->getEngine());
-    $engine->set('id', $engine->getEngine());
     $status = $engine->save();
 
     if ($status) {
@@ -191,7 +200,8 @@ class EngineForm extends EntityForm {
    * Get the list of existing engines.
    */
   public function getExistingEngines() {
-    $engines = $this->entityTypeManager->getStorage('appsearch_engine')->loadMultiple();
+    // Load all engine of the selected server.
+    $engines = $this->entityTypeManager->getStorage('appsearch_engine')->loadByProperties(['server' => $this->entity->getServer()]);
     $engine_collection = [];
     foreach ($engines as $engine) {
       $engine_collection[$engine->label()] = $engine->label();
@@ -226,6 +236,7 @@ class EngineForm extends EntityForm {
       $engine_names = array_column($engines['results'], 'name');
       $engine_names = array_combine($engine_names, $engine_names);
     }
+
     return $engine_names;
   }
 
