@@ -11,7 +11,9 @@
         "source": "https://git.drupalcode.org/project/elastic_enterprise_search"
     },
     "require": {
-        "elastic/enterprise-search": "^8.6",
-        "php-http/guzzle6-adapter": "^2.0"
+        "elastic/enterprise-search": "^8.7",
+        "php-http/guzzle6-adapter": "^2.0",
+        "drupal/pathauto": "^1.11",
+        "drupal/search_api": "^1.29"
     }
 }
