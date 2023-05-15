@@ -21,15 +21,27 @@ function appsearch_schema() {
         'not null' => TRUE,
       ],
       'datasource' => [
-        'description' => 'The content type of the datasource this item belongs to',
+        'description' => 'The entity type of the datasource this item belongs to',
         'type' => 'varchar',
         'length' => 50,
+        'not null' => TRUE,
+      ],
+      'bundle' => [
+        'description' => 'The bundle of the entity being indexed',
+        'type' => 'varchar',
+        'length' => 20,
         'not null' => TRUE,
       ],
       'item_id' => [
         'description' => 'The unique identifier of this item',
         'type' => 'varchar',
         'length' => 150,
+        'not null' => TRUE,
+      ],
+      'lang_code' => [
+        'description' => 'The language code of the entity',
+        'type' => 'varchar',
+        'length' => 20,
         'not null' => TRUE,
       ],
       'changed' => [
@@ -47,7 +59,7 @@ function appsearch_schema() {
     'indexes' => [
       'indexing' => ['engine_id', 'status', 'changed', 'item_id'],
     ],
-    'primary key' => ['engine_id', 'item_id'],
+    'primary key' => ['engine_id', 'datasource', 'item_id'],
   ];
 
   return $schema;
