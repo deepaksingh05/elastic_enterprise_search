@@ -41,7 +41,7 @@ This module uses [https://github.com/elastic/enterprise-search-php](https://gith
 1. Enable module
 1. Go to Configuration -> Search and metadata -> Elastic AppSearch
 1. Add Engine by giving the Appsearch server credentials and enable the server
-1. Add Engine by giving the engine details and content types you need to index. Make sure that the machine name should match the engiine name created on Appsearch.
+1. Add Engine by giving the engine details and content types you need to index.
 1. Add Schema by selecting the fields you want to index and select the field type.
 1. Click on the newly created engine and Click on index now to index all the documents
 1. Go to Configuration -> Search and metadata -> Search UI and create a new search UI entity.
@@ -65,6 +65,7 @@ Elastic Enterprise Search provides the ability to index a maximum of 64 fields i
 ## Overriding Search-UI component
 
 The search-ui is a react application that is available as a drupal block. Sometimes you may want to override the search-ui react component. For example, you may want to add a new field in result component based on content type or change the look and feel of the search-ui. By default search ui result component display the search result in key value pair.
+![search ui default result view](../elastic_enterprise_search/docs/search-ui-default.png)
 
 But search-ui allows you to override the result component by providing a `resultView` props to Result component `<Results resultView={CustomResultView} />`. We have created a custom result component that you can find in `modules/appsearch/search-ui/src/components/ResultView/index.js`. You can override this component by creating a new component in your custom module by following the below steps:
 
@@ -76,7 +77,7 @@ But search-ui allows you to override the result component by providing a `result
     ```json
     "scripts": {
       "post-install-cmd": [
-          "cp -rf docroot/modules/custom/my_custom_searchui/ docroot/modules/custom/elastic_enterprise_search/modules/appsearch/search-ui/src/searchui_components_override/",
+          "cp -rf docroot/modules/custom/my_custom_searchui/* docroot/modules/custom/elastic_enterprise_search/modules/appsearch/search-ui/src/searchui_components_override",
           "cd docroot/modules/custom/elastic_enterprise_search/modules/appsearch/search-ui && npm install && npm run build"
       ]
     }
