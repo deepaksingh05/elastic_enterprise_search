@@ -60,22 +60,22 @@ class BatchHelper {
     }
 
     // Index documents.
-    $indexNodeCollection = [];
+    $indexEntityCollection = [];
     $_fields = $engine->getEngineFields();
 
-    $process_nodes = $engine->getTrackerInstance()->getRemainingItems($options['batch_size']);
-    if ($process_nodes) {
-      foreach ($process_nodes as $nid) {
-        $indexNodeCollection[] = Database::prepareNodeToIndex($nid, $_fields);
+    $process_entities = $engine->getTrackerInstance()->getRemainingItems($options['batch_size']);
+    if ($process_entities) {
+      foreach ($process_entities as $entity_info) {
+        $indexEntityCollection[] = Database::prepareEntityToIndex($entity_info, $_fields);
         $context['sandbox']['progress']++;
-        $context['sandbox']['current_node'] = $nid;
-        $context['message'] = 'Processing node items to index ' . $nid;
+        $context['sandbox']['current_node'] = $entity_info['item_id'];
+        $context['message'] = 'Processing  ' . $entity_info['datasource'] . ' entity type items to index ' . $entity_info['item_id'] . ' entity';
       }
-      if (!empty($indexNodeCollection)) {
-        $engine->indexDocuments($indexNodeCollection);
+      if (!empty($indexEntityCollection)) {
+        $engine->indexDocuments($indexEntityCollection);
       }
 
-      $engine->getTrackerInstance()->trackItemsIndexed($process_nodes);
+      $engine->getTrackerInstance()->trackItemsIndexed($process_entities);
       if ($context['sandbox']['progress'] != $context['sandbox']['max']) {
         $context['finished'] = ($context['sandbox']['progress'] / $context['sandbox']['max']);
       }
@@ -111,7 +111,7 @@ class BatchHelper {
       array_push($delete_ids, $document['id']);
       $context['sandbox']['progress']++;
       $context['sandbox']['current_node'] = $document['id'];
-      $context['message'] = 'Deleting Node items from index: ' . $document['id'] . '.';
+      $context['message'] = 'Deleting ' . $document['id'] .' entity from index.';
     }
     if (!empty($delete_ids)) {
       $engine->getClient()->deleteDocuments(new DeleteDocuments($engine->id(), $delete_ids));
@@ -147,17 +147,17 @@ class BatchHelper {
     }
 
     // Clear documents.
-    $deleteNodeCollection = [];
-    $process_nodes = $engine->getTrackerInstance()->getRemainingItems($options['batch_size']);
-    if ($process_nodes) {
-      foreach ($process_nodes as $nid) {
-        $deleteNodeCollection[] = Database::filterNodeId($nid);
+    $deleteEntityCollection = [];
+    $process_entities = $engine->getTrackerInstance()->getRemainingItems($options['batch_size']);
+    if ($process_entities) {
+      foreach ($process_entities as $entity) {
+        $deleteEntityCollection[] = $entity['datasource'] . "-". $entity['lang_code'] . "-" . $entity['item_id'];
         $context['sandbox']['progress']++;
-        $context['sandbox']['current_node'] = $nid;
-        $context['message'] = 'Deleting node items from index : ' . $nid;
+        $context['sandbox']['current_node'] = $entity['item_id'];
+        $context['message'] = 'Deleting '. $entity['datasource'] . ' entity items with id '. $entity['item_id'] . ' from index';
       }
-      if (!empty($deleteNodeCollection)) {
-        $engine->getClient()->deleteDocuments(new DeleteDocuments($engine->id(), $deleteNodeCollection));
+      if (!empty($deleteEntityCollection)) {
+        $engine->getClient()->deleteDocuments(new DeleteDocuments($engine->id(), $deleteEntityCollection));
       }
 
       $engine->getTrackerInstance()->trackItemsDeleted($process_nodes);

@@ -94,7 +94,7 @@ function template_preprocess_engine(array &$variables) {
 
   $rows[] = [
     'label' => t('Documents Processed'),
-    'info' => ($indexed_count) ? $indexed_count : $engine_info['document_count'],
+    'info' => $engine_info['document_count'] ? $engine_info['document_count'] : $indexed_count,
   ];
 
   $rows[] = [

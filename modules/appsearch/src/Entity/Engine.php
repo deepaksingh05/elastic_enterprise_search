@@ -192,18 +192,19 @@ class Engine extends ConfigEntityBase implements EngineInterface {
     if (!empty($this->datasources())) {
       foreach ($this->datasources() as $entity_type=>$bundles) {
         foreach ($bundles as $bundle){
-          $entityFieldManager = \Drupal::service('entity_field.manager');
-          $fields = $entityFieldManager->getFieldDefinitions($entity_type, $bundle);
-          foreach ($fields as $key => $field) {
-            if (!isset($collection[$key])) {
-              $collection[$key]['field'] = $field;
+          if ($bundle) {
+            $entityFieldManager = \Drupal::service('entity_field.manager');
+            $fields = $entityFieldManager->getFieldDefinitions($entity_type, $bundle);
+            foreach ($fields as $key => $field) {
+              if (!isset($collection[$key])) {
+                $collection[$key]['field'] = $field;
+              }
+              $collection[$key]['appears_in'][$entity_type][] = $bundle;
             }
-            $collection[$key]['appears_in'][$entity_type][] = $bundle;
           }
         }
       }
     }
-
     return $collection;
   }
 
@@ -302,7 +303,7 @@ class Engine extends ConfigEntityBase implements EngineInterface {
    * {@inheritdoc}
    */
   public function getIndexItemsCount() {
-    return Database::getNodeCount($this->datasources());
+    return Database::getEntitesCount($this->datasources());
   }
 
   /**

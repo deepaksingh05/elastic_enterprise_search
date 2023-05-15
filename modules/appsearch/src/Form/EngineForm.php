@@ -7,7 +7,8 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\appsearch\AppSearchClientInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Drupal\Core\Entity\ContentEntityType;
+use Drupal\appsearch\Utility\Common;
+
 
 /**
  * Class EngineForm for engine config entity.
@@ -108,7 +109,7 @@ class EngineForm extends EntityForm {
 
     // Option to select all content entities for indexing
     // Get all Content entities
-    $dataSources = $this->getContentEntities();
+    $dataSources = Common::getContentEntities();
     $form['datasources']['#tree'] = TRUE;
     $form['datasources']['#type'] = 'fieldset';
     $form['datasources']['#required'] = TRUE;
@@ -133,20 +134,6 @@ class EngineForm extends EntityForm {
     ];
 
     return $form;
-  }
-
-  /**
-   * Fetch all content entities
-   */
-  public function getContentEntities() {
-    $entity_type_definations =  \Drupal::entityTypeManager()->getDefinitions();
-    $entity_list = [];
-    foreach ($entity_type_definations as $key=>$value){
-      if ($value instanceof \Drupal\Core\Entity\ContentEntityType){
-        $entity_list[$key] = $value->getBundleLabel();
-      }
-    }
-    return $entity_list;
   }
 
   /**
@@ -198,6 +185,21 @@ class EngineForm extends EntityForm {
   public function save(array $form, FormStateInterface $form_state) {
     // Set entity label and id same as engine name.
     $engine = $this->entity;
+    $engine->set('label', $engine->getEngine());
+    $engine->set('id', $engine->getEngine());
+    $dataSources = $form_state->getValue('datasources');
+    // Remove unselected bundles from datasources array before saving.
+    foreach( $dataSources as $entity_type=>$bundles) {
+      foreach($bundles as $bundle_key=>$bundle_value){
+        if($bundle_value == 0){
+          unset($dataSources[$entity_type][$bundle_key]);
+        }
+        // If no bundle is selected for an entity then remove entity from datasources.
+        if (sizeof($dataSources[$entity_type]) == 0){
+          unset($dataSources[$entity_type]);
+        }
+      }
+    $engine->set('datasources', $dataSources);
     $status = $engine->save();
 
     if ($status) {
@@ -220,6 +222,7 @@ class EngineForm extends EntityForm {
     }
     $form_state->setRedirectUrl($redirect);
   }
+}
 
   /**
    * Get the list of existing engines.

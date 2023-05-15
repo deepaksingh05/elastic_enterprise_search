@@ -2,7 +2,6 @@
 
 namespace Drupal\appsearch\Form;
 
-use Drupal\Component\Utility\Html;
 use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Messenger\MessengerTrait;
@@ -11,6 +10,7 @@ use Drupal\search_api\UnsavedConfigurationInterface;
 use Elastic\EnterpriseSearch\AppSearch\Request\PutSchema;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Elastic\EnterpriseSearch\AppSearch\Schema\SchemaUpdateRequest;
+use Drupal\Core\Messenger\MessengerInterface;
 
 /**
  * Provides a form for configuring the fields of a search index.
@@ -135,7 +135,7 @@ class FieldSchemaForm extends EntityForm {
       ];
       $markup = "";
       foreach ($field['appears_in'] as $ent_type=>$bundle) {
-        $markup .= $ent_type . ': ' . implode(", ", $bundle) . '<br/>';
+        $markup .= '<strong>' . $ent_type . '</strong>: ' . implode(", ", $bundle) . '<br/>';
       }
 
       $build['fields'][$key]['appears_in'] = [
@@ -189,7 +189,6 @@ class FieldSchemaForm extends EntityForm {
     $field_values = $form_state->getValue('fields', []);
 
     $engine->setSchema($this->formatSchema($field_values));
-    $status = $engine->save();
 
     if ($status) {
       $engine->setItemsTrackable();
@@ -201,10 +200,18 @@ class FieldSchemaForm extends EntityForm {
             $schema->$field = $field_settings['type'];
           }
         }
-        $engine->getClient()->putSchema(new PutSchema($engine->getEngine(), $schema));
+        try {
+          $status = $engine->getClient()->putSchema(new PutSchema($engine->getEngine(), $schema));
+        }
+        catch (\Exception $e) {
+          $this->messenger->addError('Update Schema Failed with error: ' . $e->getMessage() . 'Verify API log in Appsearch engine for more details');
+          \Drupal::logger('appsearch')
+            ->error('Update Schema Failed with error: ' . $e->getMessage() . 'Verify API log in Appsearch engine for more details');
+          return;
+        }
       }
     }
-
+    $status = $engine->save();
     switch ($status) {
       case SAVED_NEW:
         $this->messenger()->addMessage($this->t('Created the %label Engine.', [
