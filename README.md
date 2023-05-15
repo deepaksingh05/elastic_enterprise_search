@@ -11,7 +11,7 @@ This module currently have only one submodule called appsearch, that allow drupa
 1. Elastic App Search (Added)
 1. Elastic Workplace Search (To be added in future)
 
-This module allows Drupal to connect with elastic enterprise search. [Elastic App search](https://www.elastic.co/enterprise-search/ "Elastic App search") is also known as **_Elastic enterprise search_**. Elastic Enterprise search is an elastic product that is built on top of elastic search. Elastic enterprise search provides the capability to add search functionality to any website. This also provides search analytics along with the search. The features of Elastic Enterprise Search are:
+This module allows Drupal to connect with [Elastic Enterprise Search](https://www.elastic.co/enterprise-search/ "Elastic Enterprise Enterprise"). Elastic Enterprise search is an elastic product that is built on top of elastic search. Elastic enterprise search provides the capability to add search functionality to any website. This also provides search analytics along with the search. The features of Elastic Enterprise Search are:
 
 1. Top search keywords
 2. Top search keywords with no results
@@ -60,21 +60,42 @@ This module uses [https://github.com/elastic/enterprise-search-php](https://gith
 
 ## Limitation
 
-Elastic Enterprise Search provides the ability to index a maximum of 64 fields in each document. There is no option to delete the previously indexed field. You have to delete the complete engine and recreate the new one with the new schema
+Elastic Enterprise Search provides the ability to index a maximum of 64 fields in each document. There is no option to delete the previously indexed field. You have to delete the complete engine and recreate the new one with the new schema. See https://www.elastic.co/guide/en/app-search/current/limits.html
 
-## UI or App changes
+## Overriding Search-UI component
 
-To make any changes to the Search UI App
+The search-ui is a react application that is available as a drupal block. Sometimes you may want to override the search-ui react component. For example, you may want to add a new field in result component based on content type or change the look and feel of the search-ui. By default search ui result component display the search result in key value pair.
 
-1. update the elastic_enterprise_search/modules/appsearch/search-ui/src/App.tsx file and rebuild the app.
-1. Once the app is built you will need to copy the main.XXXXXXXXX.js file generated to elastic_enterprise_search/modules/appsearch/js directory and rename it to appsearch.js
-1. copy the main.XXXXXXXXX.css file generated to elastic_enterprise_search/modules/appsearch/js directory and rename it to appsearch.css
-1. Clear cache and verify the FE.
+But search-ui allows you to override the result component by providing a `resultView` props to Result component `<Results resultView={CustomResultView} />`. We have created a custom result component that you can find in `modules/appsearch/search-ui/src/components/ResultView/index.js`. You can override this component by creating a new component in your custom module by following the below steps:
+
+1. Create a custom module called something like `my_custom_searchui` under `docroot/modules/custom` folder.
+1. Create the component file `docroot/modules/custom/my_custom_searchui/ResultView/index.js` and copy the content from `modules/appsearch/search-ui/src/components/ResultView/index.js` file.
+1. Make the changes you want to make in the component.
+1. Add the following line in your composer.json file.
+
+    ```json
+    "scripts": {
+      "post-install-cmd": [
+          "cp -rf docroot/modules/custom/my_custom_searchui/ docroot/modules/custom/elastic_enterprise_search/modules/appsearch/search-ui/src/searchui_components_override/",
+          "cd docroot/modules/custom/elastic_enterprise_search/modules/appsearch/search-ui && npm install && npm run build"
+      ]
+    }
+    ```
+
+1. Run the composer install command `composer install` this will copy your component to the search-ui folder and build the search-ui.
+
+**Note:** This is a current limitation because the search-ui is a react application and we have to build the application to see the changes and react application can not include the component from outside the application. See `getComponent` function in `modules/appsearch/search-ui/src/utils/index.tsx` file.
+
+### Resources
+
+1. [Customizing Result Component](https://docs.elastic.co/search-ui/api/react/components/result#view-customization)
+1. [Codesandbox Demo of Search UI](https://codesandbox.io/s/github/elastic/search-ui/tree/main/examples/sandbox?from-embed=&initialpath=/app-search&file=/src/pages/app-search/index.js)
+1. [Elastic Search UI](https://github.com/elastic/search-ui)
 
 ## Roadmap
 
 1. Add test connection feature on server page.
 1. Remove dependency on pathauto and search api module.
 1. Add support for other entities apart from nodes.
-1. Add support for elastic Date field that is being being indexed as number as of now.
+1. ~~Add support for elastic Date field that is being being indexed as number as of now.~~ - **Done**
 1. Add support for both asec and desc sort filters.
