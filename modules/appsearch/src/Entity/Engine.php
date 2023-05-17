@@ -331,7 +331,7 @@ class Engine extends ConfigEntityBase implements EngineInterface {
       $result = $this->getClient()->indexDocuments(new IndexDocuments($this->getEngine(), $indexable_docs));
       $path = \Drupal::request()->getHost();
       \Drupal::logger('appsearch')->notice('Indexed ' . $this->getEngine() . ' from ' . $path);
-      return $result;
+      return $result->asArray();
     }
     catch (\Exception $e) {
       \Drupal::logger('appsearch')->error($e->getMessage());

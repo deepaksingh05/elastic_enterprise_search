@@ -4,11 +4,14 @@ namespace Drupal\appsearch\Utility;
 
 use Drupal\appsearch\Entity\EngineInterface;
 use Elastic\EnterpriseSearch\AppSearch\Request\DeleteDocuments;
+use Drupal\Core\Messenger\MessengerTrait;
 
 /**
  * {@inheritdoc}
  */
 class BatchHelper {
+
+  use MessengerTrait;
 
   const DEFAULTS = [
     'batch_size' => NULL,
@@ -72,10 +75,18 @@ class BatchHelper {
         $context['message'] = 'Processing node items to index ' . $nid;
       }
       if (!empty($indexNodeCollection)) {
-        $engine->indexDocuments($indexNodeCollection);
+        $results = $engine->indexDocuments($indexNodeCollection);
       }
 
-      $engine->getTrackerInstance()->trackItemsIndexed($process_nodes);
+      foreach ($results as $result) {
+        // If there are no errors in the results array then update tracker.
+        if (count($result['errors']) === 0) {
+          $engine->getTrackerInstance()->trackItemsIndexed($process_nodes);
+        }
+        else {
+          (new self)->messenger()->addError("Unable to index Node Id: " . $result['id'] . ". App Search Response: " . implode(", ", $result['errors']) );
+        }
+      }
       if ($context['sandbox']['progress'] != $context['sandbox']['max']) {
         $context['finished'] = ($context['sandbox']['progress'] / $context['sandbox']['max']);
       }
