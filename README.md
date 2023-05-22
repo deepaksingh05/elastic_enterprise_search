@@ -35,6 +35,15 @@ This module allows Drupal to connect with [Elastic Enterprise Search](https://ww
 
 This module uses [https://github.com/elastic/enterprise-search-php](https://github.com/elastic/enterprise-search-php) PHP SDK to do all the operations with Elastic Enterprise search.
 
+## Running Elastic enterprise search with docker
+
+1. Follow official guide to run [elastic enterprise search 7.17](https://www.elastic.co/guide/en/enterprise-search/7.17/docker.html) in local.
+1. Follow official guide to run [elastic enterprise search 8.7](https://www.elastic.co/guide/en/enterprise-search/8.7/docker.html) in local.
+1. If you are using ddev and want to run elastic enterprise search 8.7 as a part of your ddev stack. You can use the following steps:
+    1. Copy the provided `.env` and `docker-compose.enterprise-search.yaml` file in `docker-compse/ddev folder` to `.ddev` folder of your project.
+    1. Run the `ddev start` or `ddev restart` command.
+    1. Use the `http://enterprisesearch:3002` as the elastic enterprise search server url.
+
 ## Installation
 
 1. Use composer for getting all the module dependencies
