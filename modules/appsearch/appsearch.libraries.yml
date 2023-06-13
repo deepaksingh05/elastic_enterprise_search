@@ -1,12 +1,10 @@
 appsearch-library:
   js:
     search-ui/build/static/js/main.js: {}
-    js/general-fix.js: {}
   css:
     component:
       search-ui/build/static/css/main.css: {}
       https://maxcdn.bootstrapcdn.com/font-awesome/4.2.0/css/font-awesome.min.css: {type: external}
-      css/general-fix.css: {}
   dependencies:
     - core/drupal.ajax
     - core/jquery #Just to be safe
