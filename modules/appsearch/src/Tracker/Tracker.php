@@ -5,7 +5,7 @@ namespace Drupal\appsearch\Tracker;
 use Drupal\appsearch\Utility\Common;
 
 /**
- * Class TrackerService.
+ * Class TrackerService provides a service for tracking items to be indexed.
  */
 class Tracker {
 
@@ -174,7 +174,7 @@ class Tracker {
           if (isset($existing[$item_id])) {
             continue;
           }
-          list($datasource_id) = Common::splitCombinedId($item_id);
+          [$datasource_id] = Common::splitCombinedId($item_id);
           $insert->values([
             'engine_id' => $engine_id,
             'datasource' => $datasource_id,
@@ -320,7 +320,7 @@ class Tracker {
       if ($limit >= 0) {
         $select->range(0, $limit);
       }
-      $res = $select->execute()->fetchCol();
+
       return $select->execute()->fetchCol();
     }
     catch (\Exception $e) {
@@ -373,7 +373,7 @@ class Tracker {
       if ($datasource_id) {
         $select->condition('datasource', $datasource_id);
       }
-      $count = $select->countQuery()->execute()->fetchField();
+
       return (int) $select->countQuery()->execute()->fetchField();
     }
     catch (\Exception $e) {
@@ -407,7 +407,7 @@ class Tracker {
     $transaction = $this->getDatabaseConnection()->startTransaction();
     try {
       $insert = $this->createInsertStatement();
-      list($datasource_id) = Common::splitCombinedId($item_id);
+      [$datasource_id] = Common::splitCombinedId($item_id);
       $insert->values([
         'engine_id' => $engine_id,
         'datasource' => $datasource_id,

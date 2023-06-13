@@ -4,14 +4,12 @@ namespace Drupal\appsearch\Form;
 
 use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Ajax\AjaxResponse;
-use Drupal\Core\Ajax\ReplaceCommand;
 use Elastic\EnterpriseSearch\AppSearch\Request\GetSchema;
 
 /**
- * Class ReferenceUIForm.
+ * Class SearchUiForm for search ui form.
  */
-class ReferenceUIForm extends EntityForm {
+class SearchUiForm extends EntityForm {
 
   /**
    * {@inheritdoc}
@@ -19,24 +17,25 @@ class ReferenceUIForm extends EntityForm {
   public function form(array $form, FormStateInterface $form_state) {
     $form = parent::form($form, $form_state);
 
-    $appsearch_referenceui = $this->entity;
+    /** @var \Drupal\appsearch\Entity\SearchUi $appsearch_searchui */
+    $appsearch_searchui = $this->entity;
 
     $form['label'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Label'),
       '#maxlength' => 255,
-      '#default_value' => $appsearch_referenceui->label(),
-      '#description' => $this->t("Label for the Search ui."),
+      '#default_value' => $appsearch_searchui->label(),
+      '#description' => $this->t("Label for the Search Ui."),
       '#required' => TRUE,
     ];
 
     $form['id'] = [
       '#type' => 'machine_name',
-      '#default_value' => $appsearch_referenceui->id(),
+      '#default_value' => $appsearch_searchui->id(),
       '#machine_name' => [
-        'exists' => '\Drupal\appsearch\Entity\ReferenceUI::load',
+        'exists' => '\Drupal\appsearch\Entity\SearchUi::load',
       ],
-      '#disabled' => !$appsearch_referenceui->isNew(),
+      '#disabled' => !$appsearch_searchui->isNew(),
     ];
 
     $form['engine'] = [
@@ -44,7 +43,7 @@ class ReferenceUIForm extends EntityForm {
       '#title' => $this->t('Select Engine'),
       '#maxlength' => 255,
       '#options' => $this->getActiveEngines(),
-      '#default_value' => $appsearch_referenceui->getEngine(),
+      '#default_value' => $appsearch_searchui->getEngine(),
       '#description' => $this->t("Please select from the available list of engines"),
       '#required' => TRUE,
       '#ajax' => [
@@ -56,10 +55,8 @@ class ReferenceUIForm extends EntityForm {
 
     $form['settings'] = [
       '#type' => 'fieldset',
-      '#title' => t('General Settings'),
-    // Added.
+      '#title' => $this->t('General Settings'),
       '#collapsible' => TRUE,
-    // Added.
       '#collapsed' => TRUE,
       '#prefix' => '<div id="form_settings">',
       '#suffix' => '</div>',
@@ -67,14 +64,14 @@ class ReferenceUIForm extends EntityForm {
 
     $engine_value = (
             !empty($form_state->getValue('engine'))
-          ) ? $form_state->getValue('engine') : $appsearch_referenceui->getEngine();
+          ) ? $form_state->getValue('engine') : $appsearch_searchui->getEngine();
 
     $form['settings']['field_title'] = [
       '#type' => 'select',
       '#title' => $this->t('Select Title'),
       '#maxlength' => 255,
       '#options' => $this->getEngineSchema($engine_value),
-      '#default_value' => $appsearch_referenceui->getFieldTitle(),
+      '#default_value' => $appsearch_searchui->getFieldTitle(),
       '#description' => $this->t("Used as the top-level visual identifier for every rendered result"),
       '#required' => TRUE,
       '#prefix' => '<div id="form_schema_title">',
@@ -86,13 +83,13 @@ class ReferenceUIForm extends EntityForm {
       '#title' => $this->t('Select Filter Fields'),
       '#multiple' => TRUE,
       '#options' => $this->getEngineSchema($engine_value),
-      '#default_value' => $appsearch_referenceui->getFieldsFilter(),
+      '#default_value' => $appsearch_searchui->getFieldsFilter(),
       '#description' => $this->t("Faceted values rendered as filters and available as query refinement"),
       '#required' => FALSE,
       '#prefix' => '<div id="form_schema_filter">',
       '#suffix' => '</div>',
       '#attributes' => [
-        'style' => 'width: 50em;'
+        'style' => 'width: 50em;',
       ],
       '#ajax' => [
         'callback' => [$this, 'updateFilters'],
@@ -102,11 +99,10 @@ class ReferenceUIForm extends EntityForm {
     ];
 
     $fields_selected = (!empty($form_state->getValue('fields_filter'))) ?
-      $form_state->getValue('fields_filter') : $appsearch_referenceui->getFieldsFilter();
+      $form_state->getValue('fields_filter') : $appsearch_searchui->getFieldsFilter();
 
     $available_fields = $this->getSearchableSelected($fields_selected, $engine_value);
-    $defaults = $appsearch_referenceui->getFieldsFilterSearchable();
-    $defaults_disjunctives = $appsearch_referenceui->getFieldsFilterDisjunctive();
+    $defaults_disjunctives = $appsearch_searchui->getFieldsFilterDisjunctive();
 
     $form['settings']['extra']['fields_filter_disjunctive'] = [
       '#type' => 'checkboxes',
@@ -115,10 +111,10 @@ class ReferenceUIForm extends EntityForm {
       '#default_value' => ($defaults_disjunctives) ? $defaults_disjunctives : [],
       '#description' => $this->t("This will enable filtering for multiple values within selected facets independently"),
       '#required' => FALSE,
-      '#prefix' => '<div id="form_searchable_fields">'
+      '#prefix' => '<div id="form_searchable_fields">',
     ];
 
-    $defaults_searchable = $appsearch_referenceui->getFieldsFilterSearchable();
+    $defaults_searchable = $appsearch_searchui->getFieldsFilterSearchable();
 
     $form['settings']['extra']['fields_filter_searchable'] = [
       '#type' => 'checkboxes',
@@ -127,7 +123,7 @@ class ReferenceUIForm extends EntityForm {
       '#default_value' => ($defaults_searchable) ? $defaults_searchable : [],
       '#description' => $this->t("Faceted values rendered as filters and available as query refinement"),
       '#required' => FALSE,
-      '#suffix' => '</div>'
+      '#suffix' => '</div>',
     ];
 
     $form['settings']['fields_sort'] = [
@@ -135,13 +131,13 @@ class ReferenceUIForm extends EntityForm {
       '#title' => $this->t('Select Sort Fields'),
       '#multiple' => TRUE,
       '#options' => $this->getEngineSchema($engine_value),
-      '#default_value' => $appsearch_referenceui->getFieldsSort(),
+      '#default_value' => $appsearch_searchui->getFieldsSort(),
       '#description' => $this->t("Used to display result sorting options, ascending and descending"),
       '#required' => FALSE,
       '#prefix' => '<div id="form_schema_sort">',
       '#suffix' => '</div>',
       '#attributes' => [
-        'style' => 'width: 50em;'
+        'style' => 'width: 50em;',
       ],
     ];
 
@@ -149,18 +145,18 @@ class ReferenceUIForm extends EntityForm {
       '#type' => 'select',
       '#title' => $this->t('Select Url Field'),
       '#options' => $this->getEngineSchema($engine_value),
-      '#default_value' => $appsearch_referenceui->getFieldUrl(),
+      '#default_value' => $appsearch_searchui->getFieldUrl(),
       '#description' => $this->t("Used as a result's link target, if applicable"),
       '#required' => TRUE,
       '#prefix' => '<div id="form_schema_url">',
-      '#suffix' => '</div>'
+      '#suffix' => '</div>',
     ];
 
     $form['status'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Enable'),
-      '#default_value' => $appsearch_referenceui->status(),
-      '#description' => $this->t('Status of the Search ui instance.'),
+      '#default_value' => $appsearch_searchui->status(),
+      '#description' => $this->t('Status of the Search Ui instance.'),
       '#required' => FALSE,
     ];
 
@@ -208,7 +204,9 @@ class ReferenceUIForm extends EntityForm {
     $response = [];
 
     if ($name) {
-      $engine = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->load($name);
+      // $engine = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->load($name);
+      /** @var \Drupal\appsearch\Entity\AppsearchEngine $engine */
+      $engine = $this->entityTypeManager->getStorage('appsearch_engine')->load($name);
       $schema_items = $engine->getClient()->getSchema(new GetSchema($name));
       $schema_items = $schema_items->asArray();
       $engine_schema = $engine->getEngineFields();
@@ -235,35 +233,33 @@ class ReferenceUIForm extends EntityForm {
    * {@inheritdoc}
    */
   public function save(array $form, FormStateInterface $form_state) {
+    /** @var \Drupal\appsearch\Entity\AppsearchSearchUiInterface $appsearch_searchui */
+    $appsearch_searchui = $this->entity;
+    $status = $appsearch_searchui->save();
 
-    $appsearch_referenceui = $this->entity;
-
-    $status = $appsearch_referenceui->save();
-    $cid = $appsearch_referenceui->id() . $appsearch_referenceui->getEngine();
-    \Drupal::cache()->set($cid, NULL);
     switch ($status) {
       case SAVED_NEW:
-        $this->messenger()->addMessage($this->t('Created the %label Search ui.', [
-          '%label' => $appsearch_referenceui->label(),
+        $this->messenger()->addMessage($this->t('Created the %label Search Ui.', [
+          '%label' => $appsearch_searchui->label(),
         ]));
         break;
 
       default:
-        $this->messenger()->addMessage($this->t('Saved the %label Search ui.', [
-          '%label' => $appsearch_referenceui->label(),
+        $this->messenger()->addMessage($this->t('Saved the %label Search Ui.', [
+          '%label' => $appsearch_searchui->label(),
         ]));
     }
-    $form_state->setRedirectUrl($appsearch_referenceui->toUrl('collection'));
+    $form_state->setRedirectUrl($appsearch_searchui->toUrl('collection'));
   }
 
   /**
    * {@inheritdoc}
    */
   public function getActiveEngines() {
-    $engines = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->loadMultiple();
+    /** @var \Drupal\appsearch\Entity\AppsearchEngine[] $engines */
+    $engines = $this->entityTypeManager->getStorage('appsearch_engine')->loadMultiple();
 
     $engine_collection = [];
-
     foreach ($engines as $key => $engine) {
       $server = $engine->getServerInstance();
       if ($server->status() && $server->isAvailable()) {

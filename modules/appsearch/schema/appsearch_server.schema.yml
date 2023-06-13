@@ -16,12 +16,12 @@ appsearch.appsearch_server.*:
     host:
       label: 'Backend Endpoint'
       type: uri
-    secret:
+    privateKey:
       type: string
-      label: 'Secret Key'
-    publicKey:
+      label: 'Private Key'
+    searchKey:
       type: string
-      label: 'Public Key'
+      label: 'Search Key'
     status:
       label: 'Server Status'
       type: boolean

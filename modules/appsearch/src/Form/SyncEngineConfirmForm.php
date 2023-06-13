@@ -2,51 +2,15 @@
 
 namespace Drupal\appsearch\Form;
 
-use Drupal\Core\Form\ConfirmFormBase;
-use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Url;
-use Drupal\Core\Utility\Error;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\search_api\SearchApiException;
-use Symfony\Component\DependencyInjection\ContainerInterface;
+use Drupal\Core\Entity\EntityConfirmFormBase;
 
 /**
  * Defines a confirm form for reindexing an index.
  */
-class SyncEngineConfirmForm extends ConfirmFormBase {
-
-  /**
-   * The messenger.
-   *
-   * @var \Drupal\Core\Messenger\MessengerInterface
-   */
-  protected $messenger;
-
-  /**
-   * Constructs an IndexReindexConfirmForm object.
-   *
-   * @param \Drupal\Core\Messenger\MessengerInterface $messenger
-   *   The messenger.
-   */
-  public function __construct(MessengerInterface $messenger) {
-    $this->messenger = $messenger;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container) {
-    $messenger = $container->get('messenger');
-
-    return new static($messenger);
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function getFormId() : string {
-    return "confirm_sync_engine";
-  }
+class SyncEngineConfirmForm extends EntityConfirmFormBase {
 
   /**
    * {@inheritdoc}
@@ -69,14 +33,13 @@ class SyncEngineConfirmForm extends ConfirmFormBase {
    * {@inheritdoc}
    */
   public function getCancelUrl() {
-    // Return new Url('entity.appsearch_engine.canonical', ['appsearch_engine' => $this->entity->id()]);
+    return new Url('entity.appsearch_engine.canonical', ['appsearch_engine' => $this->entity->id()]);
   }
 
   /**
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state, string $appsearch_engine = NULL) {
-    $this->engine = $appsearch_engine;
     return parent::buildForm($form, $form_state);
   }
 

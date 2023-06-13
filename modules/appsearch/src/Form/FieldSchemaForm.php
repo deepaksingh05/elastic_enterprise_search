@@ -2,26 +2,14 @@
 
 namespace Drupal\appsearch\Form;
 
-use Drupal\Component\Serialization\Json;
 use Drupal\Component\Utility\Html;
-use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityForm;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Messenger\MessengerInterface;
-use Drupal\Core\Render\RendererInterface;
-use Drupal\Core\Url;
-use Drupal\search_api\DataType\DataTypePluginManager;
-use Drupal\search_api\Processor\ConfigurablePropertyInterface;
-use Drupal\search_api\SearchApiException;
-use Drupal\search_api\Utility\DataTypeHelperInterface;
-use Drupal\search_api\Utility\FieldsHelperInterface;
-use Drupal\Core\TempStore\SharedTempStoreFactory;
-use Symfony\Component\DependencyInjection\ContainerInterface;
-use Elastic\EnterpriseSearch\AppSearch;
-use Elastic\EnterpriseSearch\AppSearch\Request;
+use Drupal\Core\Messenger\MessengerTrait;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\search_api\UnsavedConfigurationInterface;
 use Elastic\EnterpriseSearch\AppSearch\Request\PutSchema;
-use Elastic\EnterpriseSearch\AppSearch\Schema;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Elastic\EnterpriseSearch\AppSearch\Schema\SchemaUpdateRequest;
 
 /**
@@ -29,68 +17,17 @@ use Elastic\EnterpriseSearch\AppSearch\Schema\SchemaUpdateRequest;
  */
 class FieldSchemaForm extends EntityForm {
 
-  /**
-   * The index for which the fields are configured.
-   *
-   * @var \Drupal\search_api\IndexInterface
-   */
-  protected $entity;
-
-  /**
-   * The shared temporary storage for unsaved search indexes.
-   *
-   * @var \Drupal\Core\TempStore\SharedTempStore
-   */
-  protected $tempStore;
-
-  /**
-   * The data type plugin manager.
-   *
-   * @var \Drupal\search_api\DataType\DataTypePluginManager
-   */
-  protected $dataTypePluginManager;
-
-  /**
-   * The data type helper.
-   *
-   * @var \Drupal\search_api\Utility\DataTypeHelperInterface|null
-   */
-  protected $dataTypeHelper;
-
-  /**
-   * The fields helper.
-   *
-   * @var \Drupal\search_api\Utility\FieldsHelperInterface|null
-   */
-  protected $fieldsHelper;
-
-  /**
-   * The messenger.
-   *
-   * @var \Drupal\Core\Messenger\MessengerInterface
-   */
-  protected $messenger;
+  use MessengerTrait;
 
   /**
    * Constructs an IndexFieldsForm object.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
-   * @param \Drupal\Core\Render\RendererInterface $renderer
-   *   The renderer to use.
-   * @param \Drupal\Core\Messenger\MessengerInterface $messenger
-   *   The messenger.
    */
   public function __construct(
-    EntityTypeManagerInterface $entity_type_manager,
-    RendererInterface $renderer,
-    MessengerInterface $messenger) {
-
+    EntityTypeManagerInterface $entity_type_manager) {
     $this->entityTypeManager = $entity_type_manager;
-
-    $this->renderer = $renderer;
-
-    $this->messenger = $messenger;
   }
 
   /**
@@ -98,13 +35,8 @@ class FieldSchemaForm extends EntityForm {
    */
   public static function create(ContainerInterface $container) {
     $entity_type_manager = $container->get('entity_type.manager');
-    $renderer = $container->get('renderer');
-    $messenger = $container->get('messenger');
-
     return new static(
       $entity_type_manager,
-      $renderer,
-      $messenger
     );
   }
 
@@ -132,7 +64,7 @@ class FieldSchemaForm extends EntityForm {
      <p>For information about the data types available for indexing, see the <a href=":url">data types table</a>
       at the bottom of the page.</p>', [':url' => '#search-api-data-types-table']);
     $engine = $this->entity;
-    $fields = $engine->getFields();
+    $fields = $engine->getDataSourcesFields();
     $form_state->disableCache();
 
     // Set an appropriate page title.
@@ -161,7 +93,6 @@ class FieldSchemaForm extends EntityForm {
   protected function buildFieldsTable(array $fields) {
 
     $types = $this->entity->supportedtypes();
-    $_fields = $this->entity->getEngineFields();
     $engine_fields = $this->entity->getEngineFields();
 
     $build = [
@@ -175,7 +106,7 @@ class FieldSchemaForm extends EntityForm {
         $this->t('Appears In'),
         $this->t('Schema'),
         [
-          'data' => $this->t('Operations'),
+          'data' => $this->t('Enabled?'),
           'colspan' => 2,
         ],
       ],
@@ -210,12 +141,12 @@ class FieldSchemaForm extends EntityForm {
       $build['fields'][$key]['type'] = [
         '#type' => 'select',
         '#options' => $types,
-        '#default_value' => (isset($_fields[$key])) ? $_fields[$key]['type'] : 'text',
+        '#default_value' => (isset($engine_fields[$key])) ? $engine_fields[$key]['type'] : 'text',
       ];
 
       $build['fields'][$key]['enable'] = [
         '#type' => 'checkbox',
-        '#default_value' => (isset($_fields[$key])) ? 1 : 0,
+        '#default_value' => (isset($engine_fields[$key])) ? 1 : 0,
       ];
 
     }
@@ -237,7 +168,7 @@ class FieldSchemaForm extends EntityForm {
           $schema[] = [
             'label' => $field['title'],
             'field_id' => $field['id'],
-            'type' => $field['type']
+            'type' => $field['type'],
           ];
         }
       }
@@ -260,11 +191,14 @@ class FieldSchemaForm extends EntityForm {
     if ($status) {
       $engine->setItemsTrackable();
       if ($engine->getServerInstance()->isAvailable()) {
-        $schema = new Schema\SchemaUpdateRequest();
-        foreach($field_values as $field=>$field_settings){
-          $schema->$field = $field_settings['type'];
+        $schema = new SchemaUpdateRequest();
+        foreach ($field_values as $field => $field_settings) {
+          // Create/Update schema for only enabled fields.
+          if ($field_settings['enable']) {
+            $schema->$field = $field_settings['type'];
+          }
         }
-        $engine->getClient()->putSchema(New PutSchema($engine->id(), $schema));
+        $engine->getClient()->putSchema(new PutSchema($engine->getEngine(), $schema));
       }
     }
 

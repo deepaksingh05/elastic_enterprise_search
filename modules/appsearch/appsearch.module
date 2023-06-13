@@ -6,11 +6,9 @@
  */
 
 use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\appsearch\Entity\Server;
-use Drupal\Core\Render\Element;
-use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
 
-/*
+/**
  * Load all theme functions.
  */
 require_once __DIR__ . '/appsearch.theme.inc';
@@ -48,7 +46,7 @@ function appsearch_theme() {
         'index_process' => NULL,
         'description' => NULL,
         'table' => NULL,
-        'form' => NULL
+        'form' => NULL,
       ],
     ],
     'server' => [
@@ -58,14 +56,14 @@ function appsearch_theme() {
         'engines' => NULL,
         'description' => NULL,
         'table' => NULL,
-        'form' => NULL
+        'form' => NULL,
       ],
     ],
     'searchui_block' => [
       'variables' => [
         'content' => NULL,
         'engine' => NULL,
-        'fields' => NULL
+        'fields' => NULL,
       ],
       'render element' => 'children',
     ],
@@ -73,9 +71,9 @@ function appsearch_theme() {
 }
 
 /**
- * Implements hook_node_update().
+ * Implements hook_node_insert().
  */
-function appsearch_node_insert(Drupal\node\NodeInterface $node) {
+function appsearch_node_insert(NodeInterface $node) {
   if ($node->isPublished()) {
     // Generate alias before indexing as alias will not be available.
     \Drupal::service('pathauto.generator')->updateEntityAlias($node, 'insert');
@@ -86,7 +84,7 @@ function appsearch_node_insert(Drupal\node\NodeInterface $node) {
 /**
  * Implements hook_node_update().
  */
-function appsearch_node_update(Drupal\node\NodeInterface $node) {
+function appsearch_node_update(NodeInterface $node) {
 
   if ($node->original->status->getString() === "1" && $node->status->getString() !== "1") {
     \Drupal::service('appsearch.entity.tracking_manager')->trackerDeleteNode($node);
@@ -100,6 +98,6 @@ function appsearch_node_update(Drupal\node\NodeInterface $node) {
 /**
  * Implements hook_node_delete().
  */
-function appsearch_node_delete(Drupal\node\NodeInterface $node) {
+function appsearch_node_delete(NodeInterface $node) {
   \Drupal::service('appsearch.entity.tracking_manager')->trackerDeleteNode($node);
 }

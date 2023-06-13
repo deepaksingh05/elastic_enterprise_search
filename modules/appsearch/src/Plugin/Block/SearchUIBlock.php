@@ -4,18 +4,67 @@ namespace Drupal\appsearch\Plugin\Block;
 
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\appsearch\Utility\Database;
-use Drupal\Core\Cache\Cache;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 
 /**
- * Provides a 'SearchUIBlock' block.
+ * Provides a 'SearchUiBlock' block.
  *
  * @Block(
  *  id = "searchui_block",
  *  admin_label = @Translation("AppSearch UI Block"),
  * )
  */
-class SearchUIBlock extends BlockBase {
+class SearchUiBlock extends BlockBase implements ContainerFactoryPluginInterface {
+
+  /**
+   * The search ui config entity.
+   *
+   * @var \Drupal\appsearch\Entity\SearchUi
+   */
+  protected $searchui;
+
+  /**
+   * The entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected $entityTypeManager;
+
+  /**
+   * Constructs a SearchUiBlock object.
+   *
+   * @param array $configuration
+   *   A configuration array containing information about the plugin instance.
+   * @param string $plugin_id
+   *   The plugin_id for the plugin instance.
+   * @param mixed $plugin_definition
+   *   The plugin implementation definition.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   The entity type manager.
+   */
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    EntityTypeManagerInterface $entityTypeManager
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+    $this->entityTypeManager = $entityTypeManager;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('entity_type.manager')
+    );
+  }
 
   /**
    * {@inheritdoc}
@@ -45,8 +94,10 @@ class SearchUIBlock extends BlockBase {
    */
   public function getSearchUiSettings() {
     $collection = [];
-    $uis = \Drupal::entityTypeManager()->getStorage('appsearch_referenceui')->loadMultiple();
+    /** @var \Drupal\appsearch\Entity\SearchUi[] $uis */
+    $uis = $this->entityTypeManager->getStorage('appsearch_searchui')->loadMultiple();
     foreach ($uis as $ui) {
+      /** @var \Drupal\appsearch\Engine\EngineInterface $engine */
       $engine = $ui->getEngineInstance();
       if ($engine) {
         $server = $engine->getServerInstance();
@@ -74,16 +125,27 @@ class SearchUIBlock extends BlockBase {
    * {@inheritdoc}
    */
   public function build() {
-    $seachui_settings = '';
     $config = $this->getConfiguration();
-    $block = (isset($config['block_attr'])) ? $config['block_attr'] : NULL;
-    if ($block) {
-      $seachui_settings = $config['block_attr']->get('field_select_search_ui_settings')->getValue()[0]['value'];
+    $seachui_settings = $config['searchui_settings'];
+    /** @var \Drupal\appsearch\Entity\SearchUi $searchui */
+    $this->searchui = $this->entityTypeManager
+      ->getStorage('appsearch_searchui')
+      ->load($seachui_settings);
+
+    // If searchui config entity is deleted that is being used in block config
+    // then show message to admin to update block  with the block id and return
+    // empty array.
+    if (!$this->searchui) {
+      $this->messenger()->addWarning(
+        $this->t('The Search UI config entity with id %id is deleted. Please update the appsearch search ui block with new settings.', [
+          '%id' => $seachui_settings,
+        ])
+      );
+      return [];
     }
-    else {
-      $seachui_settings = $this->configuration['searchui_settings'];
-    }
+
     $engine_data = $this->buildEngineJson($seachui_settings);
+
     $build = [];
     $build['#theme'] = 'searchui_block';
     $build['#content'][] = $seachui_settings;
@@ -102,7 +164,7 @@ class SearchUIBlock extends BlockBase {
         '#attributes' => ['type' => 'text/javascript'],
         '#value' => $inlinejs,
       ],
-      'appsearch_inlinejs'
+      'appsearch_inlinejs',
     ];
     return $build;
   }
@@ -110,72 +172,57 @@ class SearchUIBlock extends BlockBase {
   /**
    * {@inheritdoc}
    */
-  public function buildEngineJson($reference_ui_config_name) {
-    $data = NULL;
-    if (!empty($reference_ui_config_name)) {
-      $this->referenceui = \Drupal::entityTypeManager()
-        ->getStorage('appsearch_referenceui')
-        ->load($reference_ui_config_name);
-      $cid = $this->referenceui->id() . $this->referenceui->getEngine();
-      $cache = \Drupal::cache()->get($cid);
-      // Load from cache if available.
-      if (isset($cache->data) && $cache->data !== NULL) {
-        $data = $cache->data;
-      }
-      else {
-        $this->engine = $this->referenceui->getEngineInstance();
-        $this->server = $this->engine->getServerInstance();
-        $data = $this->renderEngineJson();
-        // Set cache for future requests.
-        \Drupal::cache()->set(
-          $cid,
-          $data,
-          Cache::PERMANENT,
-          $this->referenceui->getCacheTags()
-        );
-      }
-    }
-    return $data;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function renderEngineJson() {
-    $engine_fields = $this->engine->getEngineFields();
-    $engine_fields_key = $this->engine->getEngineFields(TRUE);
+  public function buildEngineJson($seachui_settings) {
+    /** @var \Drupal\appsearch\Engine\EngineInterface $engine */
+    $engine = $this->searchui->getEngineInstance();
+    $server = $engine->getServerInstance();
+    $engine_fields = $engine->getEngineFields();
+    $engine_fields_key = $engine->getEngineFields(TRUE);
     $field_facets = $field_sort = [];
-    $sorts = $this->referenceui->getFieldsSort();
-    $searchables = $this->referenceui->getFieldsFilterSearchable();
+    $sorts = $this->searchui->getFieldsSort();
+    $searchables = $this->searchui->getFieldsFilterSearchable();
+    $field_sort[] = [
+      'name' => $this->t('Relevance'),
+      'value' => [],
+    ];
     foreach ($sorts as $sort) {
       $field_sort[] = [
-        'title' => $engine_fields[$sort]['label'],
-        'field' => $sort
+        'name' => $engine_fields[$sort]['label'],
+        'value' => [
+          [
+            'field' => $sort,
+            'direction' => 'asc',
+          ],
+        ],
       ];
     }
-    $facets = $this->referenceui->getFieldsFilter();
+
+    $facets = $this->searchui->getFieldsFilterSearchable();
     foreach ($facets as $facet) {
-      $field_facets[] = [
-        'title' => $engine_fields[$facet]['label'],
-        'field' => $facet,
-        'isFilterable' => (array_key_exists($facet, $searchables) && $searchables[$facet] != '0') ? TRUE : FALSE
-      ];
+      if ($facet) {
+        $field_facets[$facet] = [
+          'type' => 'value',
+        ];
+      }
     }
-    $disjunctives = $this->referenceui->getFieldsFilterDisjunctive();
+
+    $disjunctives = $this->searchui->getFieldsFilterDisjunctive();
     return [
       'json' => [
-        'engineName' => $this->engine->id(),
-        'endpointBase' => $this->server->getHost(),
-        'searchKey' => $this->server->getPublicKey(),
-        'resultFields' => array_merge($engine_fields_key, ['body_summary']),
+        'engineName' => $engine->id(),
+        'endpointBase' => $server->getHost(),
+        'searchKey' => $server->getSearchKey(),
+        // Create an array from resultFields where key is the field name and
+        // value is object with raw key.
+        'resultFields' => array_combine($engine_fields_key, array_fill(0, count($engine_fields_key), ['raw' => (object) []])),
         'sortFields' => $field_sort,
         'facets' => $field_facets,
         'disjunctive' => array_keys($disjunctives),
-        'titleField' => $this->referenceui->getFieldTitle(),
-        'urlField' => $this->referenceui->getFieldUrl(),
-        '_ctags' => $this->referenceui->getCacheTags(),
-        'searchables' => $searchables
-      ]
+        'titleField' => $this->searchui->getFieldTitle(),
+        'urlField' => $this->searchui->getFieldUrl(),
+        '_ctags' => $this->searchui->getCacheTags(),
+        'searchables' => $searchables,
+      ],
     ];
   }
 

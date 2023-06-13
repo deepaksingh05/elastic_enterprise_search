@@ -6,8 +6,7 @@ use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use GuzzleHttp\ClientInterface;
-use Drupal\mysql\Driver\Database\mysql\Connection;
+use Drupal\appsearch\AppSearchClientInterface;
 
 /**
  * Class AppsearchForm.
@@ -15,30 +14,21 @@ use Drupal\mysql\Driver\Database\mysql\Connection;
 class AppsearchForm extends ConfigFormBase {
 
   /**
-   * GuzzleHttp\ClientInterface definition.
+   * Drupal\appsearch\AppSearchClientInterface definition.
    *
-   * @var \GuzzleHttp\ClientInterface
+   * @var \Drupal\appsearch\AppSearchClientInterface
    */
-  protected $httpClient;
-
-  /**
-   * Drupal\Core\Database\Driver\mysql\Connection definition.
-   *
-   * @var \Drupal\Core\Database\Driver\mysql\Connection
-   */
-  protected $database;
+  protected $appsearchClient;
 
   /**
    * Constructs a new AppsearchForm object.
    */
   public function __construct(
     ConfigFactoryInterface $config_factory,
-    ClientInterface $http_client,
-    Connection $database
+    AppSearchClientInterface $appsearch_client
   ) {
     parent::__construct($config_factory);
-    $this->httpClient = $http_client;
-    $this->database = $database;
+    $this->appsearchClient = $appsearch_client;
   }
 
   /**
@@ -47,8 +37,7 @@ class AppsearchForm extends ConfigFormBase {
   public static function create(ContainerInterface $container) {
     return new static(
       $container->get('config.factory'),
-      $container->get('http_client'),
-      $container->get('database')
+      $container->get('appsearch.client')
     );
   }
 
@@ -72,15 +61,12 @@ class AppsearchForm extends ConfigFormBase {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state) {
-
     $config = $this->config('appsearch.appsearch');
-    $api_endpoint_helptext = 'You can find the API endpoint URL in the credentials sections of the App Search';
-    $api_private_key_helptext = 'You can find the your API key URL in the credentials sections of the App Search.';
 
     $form['api_endpoint'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Api Endpoint'),
-      '#description' => $this->t($api_endpoint_helptext),
+      '#description' => $this->t('You can find the API endpoint URL in the credentials sections of the App Search'),
       '#maxlength' => 255,
       '#size' => 100,
       '#default_value' => $config->get('api_endpoint'),
@@ -88,7 +74,7 @@ class AppsearchForm extends ConfigFormBase {
     $form['api_private_key'] = [
       '#type' => 'textfield',
       '#title' => $this->t('API Private Key'),
-      '#description' => $this->t($api_private_key_helptext),
+      '#description' => $this->t('You can find the your API key URL in the credentials sections of the App Search.'),
       '#default_value' => $config->get('api_private_key'),
     ];
     $form['engine_name'] = [
@@ -109,7 +95,7 @@ class AppsearchForm extends ConfigFormBase {
     parent::validateForm($form, $form_state);
 
     try {
-      \Drupal::service('appsearch.client')::connect(
+      $this->appsearchClient::connect(
         $form_state->getValue('api_endpoint'),
         $form_state->getValue('api_private_key'),
         $form_state->getValue('engine_name')
@@ -118,7 +104,7 @@ class AppsearchForm extends ConfigFormBase {
     catch (\Exception $e) {
       $form_state->setErrorByName(
         'api_private_key',
-        "Unable to make connection to the endpoint using the providec key: " . $e->getMessage()
+        "Unable to make connection to the endpoint using the provided key: " . $e->getMessage()
       );
     }
   }

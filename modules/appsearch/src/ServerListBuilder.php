@@ -7,11 +7,7 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\appsearch\Entity\ServerInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Config\Entity\ConfigEntityInterface;
-use Drupal\Core\Entity\EntityStorageInterface;
-use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Url;
-use Drupal\node\Entity\NodeType;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\appsearch\Entity\EngineInterface;
 
 /**
@@ -125,7 +121,7 @@ class ServerListBuilder extends ConfigEntityListBuilder {
    */
   public function loadGroups() {
     $servers = \Drupal::entityTypeManager()->getStorage('appsearch_server')->loadMultiple();
-    /** @var \Drupal\search_api\ServerInterface[] $servers */
+    /** @var \Drupal\elastic_enterprise_search\ServerInterface[] $servers */
     $engines = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->loadMultiple();
 
     $this->sortByStatusThenAlphabetically($engines);
@@ -146,7 +142,7 @@ class ServerListBuilder extends ConfigEntityListBuilder {
     }
 
     return [
-      'servers' => $server_groups
+      'servers' => $server_groups,
     ];
   }
 
@@ -199,11 +195,11 @@ class ServerListBuilder extends ConfigEntityListBuilder {
           'entity.appsearch_engine.schema', $route_parameters),
       ];
 
-      $operations['referenceui'] = [
+      $operations['searchui'] = [
         'title' => $this->t('Search UI'),
         'weight' => 21,
         'url' => new Url(
-          'entity.appsearch_referenceui.collection', $route_parameters),
+          'entity.appsearch_searchui.collection', $route_parameters),
       ];
     }
 

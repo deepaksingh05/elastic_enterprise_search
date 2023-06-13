@@ -6,7 +6,7 @@ use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
 
 /**
- * Class ServerForm.
+ * Class ServerForm for server config entity.
  */
 class ServerForm extends EntityForm {
 
@@ -16,15 +16,13 @@ class ServerForm extends EntityForm {
   public function form(array $form, FormStateInterface $form_state) {
     $form = parent::form($form, $form_state);
 
-    $api_endpoint_helptext = 'You can find the API endpoint URL in the credentials sections of the App Search';
-
     $server = $this->entity;
     $form['label'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Label'),
       '#maxlength' => 255,
       '#default_value' => $server->label(),
-      '#description' => $this->t("Label for the Server."),
+      '#description' => $this->t('Label for the Server.'),
       '#required' => TRUE,
     ];
 
@@ -33,7 +31,7 @@ class ServerForm extends EntityForm {
       '#title' => $this->t('Short description of the server.'),
       '#maxlength' => 255,
       '#default_value' => $server->getDescription(),
-      '#description' => $this->t("Label for the Server."),
+      '#description' => $this->t('Label for the Server.'),
       '#required' => FALSE,
     ];
 
@@ -42,24 +40,24 @@ class ServerForm extends EntityForm {
       '#title' => $this->t('Backend Endpoint'),
       '#maxlength' => 255,
       '#default_value' => $server->getHost(),
-      '#description' => $this->t($api_endpoint_helptext),
+      '#description' => $this->t('You can find the API endpoint URL in the credentials sections of the App Search'),
       '#required' => TRUE,
     ];
 
-    $form['secret'] = [
+    $form['privateKey'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Private Key'),
       '#maxlength' => 255,
-      '#default_value' => $server->getSecret(),
+      '#default_value' => $server->getPrivateKey(),
       '#description' => $this->t('Private key provided in App Search Credentials. Starts with private-'),
       '#required' => TRUE,
     ];
 
-    $form['publicKey'] = [
+    $form['searchKey'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Search Key'),
       '#maxlength' => 255,
-      '#default_value' => $server->getPublicKey(),
+      '#default_value' => $server->getSearchKey(),
       '#description' => $this->t('Search key provided in App Search Credentials. Starts with search-'),
       '#required' => TRUE,
     ];
@@ -80,8 +78,6 @@ class ServerForm extends EntityForm {
       ],
       '#disabled' => !$server->isNew(),
     ];
-
-    /* You will need additional form elements for your custom properties. */
 
     return $form;
   }

@@ -10,23 +10,43 @@ use Drupal\Core\Config\Entity\ConfigEntityInterface;
 interface ServerInterface extends ConfigEntityInterface {
 
   /**
-   * Add get/set methods for your configuration properties here.
+   * Return the description of the server.
+   *
+   * @return string
+   *   The description of the server.
    */
   public function getDescription();
 
   /**
-   * {@inheritdoc}
+   * Return the hostname of the server.
+   *
+   * @return string
+   *   The hostname of the server.
    */
   public function getHost();
 
   /**
-   * {@inheritdoc}
+   * Return the status of the server.
+   *
+   * @return int
+   *   The status of the server.
    */
   public function getStatus();
 
   /**
-   * {@inheritdoc}
+   * Return the private key of the server.
+   *
+   * @return int
+   *   The private key of the server.
    */
-  public function getSecret();
+  public function getPrivateKey();
+
+  /**
+   * Return the search key of the server.
+   *
+   * @return int
+   *   The search key of the server.
+   */
+  public function getSearchKey();
 
 }

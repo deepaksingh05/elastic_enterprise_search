@@ -2,98 +2,81 @@
 
 namespace Drupal\appsearch;
 
-use GuzzleHttp\ClientInterface;
-use Drupal\mysql\Driver\Database\mysql\Connection;
-use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\Core\Logger\LoggerChannelTrait;
-use Drupal\Core\Messenger\MessengerTrait;
-use GuzzleHttp\Exception\RequestException;
-use Drupal\appsearch\Entity\ServerInterface;
 use Elastic\EnterpriseSearch\Client;
-use Elastic\EnterpriseSearch\AppSearch\Request;
-
+use Elastic\EnterpriseSearch\AppSearch\Request\GetEngine;
+use Elastic\EnterpriseSearch\AppSearch\Request\ListEngines;
 
 /**
- * Class AppSearchClient.
+ * AppSearchClient service to connect to AppSearch.
  */
-class AppsearchClient implements AppsearchClientInterface {
-
-  use LoggerChannelTrait;
-  use MessengerTrait;
+class AppSearchClient implements AppSearchClientInterface {
 
   /**
-   * GuzzleHttp\ClientInterface definition.
+   * The AppSearch client instance.
    *
-   * @var \GuzzleHttp\ClientInterface
+   * @var array
    */
-  protected $httpClient;
-
-  /**
-   * The HTTP client to fetch the feed data with.
-   *
-   * @var \GuzzleHttp\Client
-   */
-  public $client;
-
-  /**
-   * Drupal\webprofiler\Config\ConfigFactoryWrapper definition.
-   *
-   * @var \Drupal\webprofiler\Config\ConfigFactoryWrapper
-   */
-  protected $configFactory;
-
-  /**
-   * Constructs a new AppSearchClient object.
-   */
-  public function __construct(ClientInterface $http_client, ConfigFactoryInterface $config) {
-
-  }
+  protected static $clients;
 
   /**
    * {@inheritdoc}
    */
-  public function getInstance($server) {
-
-    if (!empty($this->client[$server->id()])) {
-      return $this->client[$server->id()];
+  public static function getInstance($server) {
+    if (!empty(self::$clients[$server->id()])) {
+      return self::$clients[$server->id()];
     }
 
-    $client = new Client([
-      'host' => $server->getHost(),
-      'app-search' => [
-          'token' => $server->getSecret()
-      ]
-    ]);
-    $appSearch = $client->appSearch();
+    try {
+      $client = new Client([
+        'host' => $server->getHost(),
+        'app-search' => [
+          'token' => $server->getPrivateKey(),
+        ],
+      ]);
+      $appSearch = $client->appSearch();
+      self::$clients[$server->id()] = $appSearch;
+      return self::$clients[$server->id()];
+    }
+    catch (\Exception $e) {
+      \Drupal::messenger()->addError($e->getMessage());
+      \Drupal::logger('appsearch')->error($e->getMessage());
+      return FALSE;
+    }
 
-    $this->client[$server->id()] = $appSearch;
-
-    return $this->client[$server->id()];
   }
 
   /**
    * {@inheritdoc}
    */
-  public static function connect($server, $apikey, $engine = FALSE) {
-    $client = new Client([
-      'host' => $server,
-      'app-search' => [
-          'token' => $apikey
-      ]
-    ]);
-    $appSearch = $client->appSearch();
-    if ($engine) {
-      $engine = $appSearch->getEngine(new Request\GetEngine($engine));
-      return $engine;
+  public static function connect($server, $privateKey, $engine = FALSE) {
+    try {
+      $client = new Client([
+        'host' => $server,
+        'app-search' => [
+          'token' => $privateKey,
+        ],
+      ]);
+      // @todo Validate if this is enough to check if the connection is valid.
+      $appSearch = $client->appSearch();
+      if ($engine) {
+        $engine = $appSearch->getEngine(new GetEngine($engine));
+        return $engine;
+      }
+    }
+    catch (\Exception $e) {
+      \Drupal::messenger()->addError($e->getMessage());
+      \Drupal::logger('appsearch')->error($e->getMessage());
+      return FALSE;
     }
   }
 
   /**
-   * {@inheritdoc}
+   * Get the list of engines of a server.
    */
-  public function setEngine($engine) {
-    $this->engine = $this->client->getEngine($engine);
-    return this;
+  public static function getEngines($server) {
+    $appSearch = self::getInstance($server);
+    $engines = $appSearch->listEngines(new ListEngines());
+    return $engines;
   }
 
 }

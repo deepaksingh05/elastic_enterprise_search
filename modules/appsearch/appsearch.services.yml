@@ -3,7 +3,7 @@ services:
     parent: logger.channel_base
     arguments: ['appsearch']
   appsearch.client:
-    class: Drupal\appsearch\AppsearchClient
+    class: Drupal\appsearch\AppSearchClient
     arguments: ['@http_client', '@config.factory']
   appsearch.tracker:
     class: Drupal\appsearch\Tracker\Tracker

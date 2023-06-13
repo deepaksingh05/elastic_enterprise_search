@@ -4,42 +4,13 @@ namespace Drupal\appsearch\Form;
 
 use Drupal\Core\Entity\EntityConfirmFormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Url;
-use Drupal\Core\Utility\Error;
 use Drupal\search_api\SearchApiException;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Defines a confirm form for reindexing an index.
  */
 class EngineClearIndexConfirmForm extends EntityConfirmFormBase {
-
-  /**
-   * The messenger.
-   *
-   * @var \Drupal\Core\Messenger\MessengerInterface
-   */
-  protected $messenger;
-
-  /**
-   * Constructs an IndexReindexConfirmForm object.
-   *
-   * @param \Drupal\Core\Messenger\MessengerInterface $messenger
-   *   The messenger.
-   */
-  public function __construct(MessengerInterface $messenger) {
-    $this->messenger = $messenger;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container) {
-    $messenger = $container->get('messenger');
-
-    return new static($messenger);
-  }
 
   /**
    * {@inheritdoc}
@@ -74,7 +45,7 @@ class EngineClearIndexConfirmForm extends EntityConfirmFormBase {
       $engine->performTasks(['clear']);
     }
     catch (SearchApiException $e) {
-      \Drupal::logger('appsearch')->error($e->getMessage());
+      $this->logger('appsearch')->error($e->getMessage());
     }
 
     $form_state->setRedirect('entity.appsearch_engine.canonical', ['appsearch_engine' => $engine->id()]);

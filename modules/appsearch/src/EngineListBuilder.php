@@ -2,9 +2,10 @@
 
 namespace Drupal\appsearch;
 
-use Drupal\Core\Config\Entity\ConfigEntityListBuilder;
+use Drupal\Core\Url;
 use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\appsearch\Entity\EngineInterface;
+use Drupal\Core\Config\Entity\ConfigEntityListBuilder;
 
 /**
  * Provides a listing of Engine entities.
@@ -25,7 +26,13 @@ class EngineListBuilder extends ConfigEntityListBuilder {
    */
   public function buildRow(EntityInterface $entity) {
     $row['label'] = $entity->label();
-    $row['id'] = $entity->id();
+    $row['id'] = [
+      'data' => [
+        '#type' => 'link',
+        '#title' => $entity->label(),
+      ] + $entity->toUrl('canonical')->toRenderArray(),
+      'class' => ['search-api-title'],
+    ];
     // You probably want a few more properties here...
     return $row + parent::buildRow($entity);
   }
@@ -37,7 +44,7 @@ class EngineListBuilder extends ConfigEntityListBuilder {
     $operations = parent::getDefaultOperations($entity);
 
     if ($entity instanceof EngineInterface) {
-      $route_parameters['appsearch_enginie'] = $entity->id();
+      $route_parameters['appsearch_engine'] = $entity->id();
       $operations['view'] = [
         'title' => $this->t('View'),
         'weight' => 20,

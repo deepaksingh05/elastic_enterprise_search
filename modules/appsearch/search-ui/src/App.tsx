@@ -1,6 +1,7 @@
-import AppSearchAPIConnector from "@elastic/search-ui-app-search-connector";
 import React from "react";
+import AppSearchAPIConnector from "@elastic/search-ui-app-search-connector";
 import {appConfig} from './env_setup';
+import {getComponent} from "./utils";
 import {
   ErrorBoundary,
   Facet,
@@ -10,6 +11,7 @@ import {
   PagingInfo,
   ResultsPerPage,
   Paging,
+  Sorting,
   WithSearch
 } from "@elastic/react-search-ui";
 import {
@@ -20,6 +22,8 @@ import {
 } from "@elastic/react-search-ui-views";
 import "@elastic/react-search-ui-views/lib/styles/styles.css";
 import { SearchDriverOptions } from "@elastic/search-ui";
+
+const ResultView = getComponent("ResultView");
 
 const connector = new AppSearchAPIConnector({
   searchKey: appConfig?.searchKey,
@@ -32,22 +36,36 @@ const config: SearchDriverOptions = {
   apiConnector: connector,
   hasA11yNotifications: true,
   searchQuery: {
-    result_fields: {
-      title: { raw: {} },
-      body: {
-        snippet: {
-          fallback: true
+    result_fields: appConfig?.resultFields,
+    disjunctiveFacets: appConfig?.disjunctive,
+    facets: appConfig?.facets,
+  },
+  autocompleteQuery: {
+    results: {
+      resultsPerPage: 5,
+      result_fields: {
+        title: {
+          snippet: {
+            size: 100,
+            fallback: true,
+          }
+        },
+        path: {
+          raw: {}
         }
       }
     },
-    search_fields: {
-      title: {},
-      id: {}
-    },
-    disjunctiveFacets: [""],
-    facets: {}
+    suggestions: {
+      types: {
+        documents: {
+          fields: ["title"]
+        }
+      },
+      size: 5
+    }
   }
 };
+const SORT_OPTIONS = appConfig.sortFields;
 
 export default function App() {
   return (
@@ -62,14 +80,51 @@ export default function App() {
             <div className="App">
               <ErrorBoundary>
                 <Layout
-                  header={<SearchBox debounceLength={0} />}
-                  sideContent={<div></div>}
+                  header={
+                    <SearchBox
+                      autocompleteMinimumCharacters={3}
+                      autocompleteResults={{
+                        linkTarget: "_blank",
+                        sectionTitle: "Results",
+                        titleField: "title",
+                        urlField: "path",
+                        shouldTrackClickThrough: true,
+                        clickThroughTags: ["search-box-autocomplete-click"]
+                      }}
+                      autocompleteSuggestions={true}
+                      debounceLength={0}
+                    />
+                  }
+                  sideContent={
+                    <div>
+                      {wasSearched && (
+                        <Sorting label={"Sort by"} sortOptions={SORT_OPTIONS} />
+                      )}
+                      {/* Loop through appConfig.facets object and create Facet */}
+                      {wasSearched && (
+                        <React.Fragment>
+                          {Object.keys(appConfig.facets).map((facet) => {
+                            return (
+                              <Facet
+                                key={facet}
+                                field={facet}
+                                label={facet}
+                                filterType="any"
+                                isFilterable={true}
+                              />
+                            );
+                          })}
+                        </React.Fragment>
+                      )}
+                    </div>
+                  }
                   bodyContent={
                     <Results
-                      titleField="title"
-                      urlField="nps_link"
-                      thumbnailField="image_url"
-                      shouldTrackClickThrough
+                      titleField={appConfig.titleField}
+                      urlField={appConfig.urlField}
+                      thumbnailField="field_image"
+                      resultView={ResultView}
+                      shouldTrackClickThrough={true}
                     />
                   }
                   bodyHeader={

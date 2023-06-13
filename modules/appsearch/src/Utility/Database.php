@@ -3,9 +3,7 @@
 namespace Drupal\appsearch\Utility;
 
 use Drupal\node\Entity\Node;
-use Drupal\appsearch\Utility\Common;
 use Drupal\media\Entity\Media;
-use Drupal\file\Entity\File;
 use Drupal\image\Entity\ImageStyle;
 
 /**
@@ -75,7 +73,7 @@ class Database {
     switch ($field_type) {
       case 'text_with_summary':
         $summary = $node->get($name)->summary;
-        $response[$name . '_summary'] = $summary ? html_entity_decode($summary):"";
+        $response[$name . '_summary'] = $summary ? html_entity_decode($summary) : "";
         try {
           $render_array = $node->$name->view('full');
           $rendered = \Drupal::service('renderer')->renderRoot($render_array);
@@ -95,13 +93,8 @@ class Database {
         break;
 
       case 'path':
-        $path = explode(', ', $field->getString());
-        if ($field->getLangcode() != 'en') {
-          $response[$name] = ($path[0]) ? '/' . $field->getLangcode() . $path[0] : '';
-        }
-        else {
-          $response[$name] = ($path[0]) ? $path[0] : '';
-        }
+        // If url alias exists then use it, Otherwise use node url.
+        $response[$name] = \Drupal::service('path_alias.manager')->getAliasByPath('/node/' . $node->id());
         break;
 
       case 'text':
@@ -111,6 +104,19 @@ class Database {
 
       case 'entity_reference':
         self::setEntityReference($node, $field_type, $name, $field, $response);
+        break;
+
+      case 'image':
+        $response[$name] = ImageStyle::load('medium')->buildUrl($field->entity->getFileUri());
+        break;
+
+      // If created or changed field then convert timestamp to ISO 8601 format.
+      // @See https://www.elastic.co/guide/en/elasticsearch/reference/current/date.html#date-epoch-seconds
+      case 'created':
+      case 'changed':
+        $timestamp = $field->getString();
+        $dt = new \DateTime("@$timestamp");
+        $response[$name] = $dt->format('c');
         break;
 
       default:
@@ -137,7 +143,7 @@ class Database {
         }
         catch (\Throwable $e) {
           $message = $e->getMessage();
-          // capturing logs.
+          // Capturing logs.
           \Drupal::logger('appsearch')->error($message . ' file is deleted for this node ID ' . $node->id());
         }
       }
