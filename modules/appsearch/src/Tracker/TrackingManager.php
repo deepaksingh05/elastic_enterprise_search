@@ -19,43 +19,52 @@ class TrackingManager {
   /**
    * {@inheritdoc}
    */
-  public function trackerInsertNode($node) {
-    $this->doUpdate($node, TRUE);
+  public function trackerInsertEntity($entity) {
+    $this->doUpdate($entity, TRUE);
   }
 
   /**
    * {@inheritdoc}
    */
-  public function trackerUpdateNode($node) {
-    $this->doUpdate($node);
+  public function trackerUpdateEntity($entity) {
+    $this->doUpdate($entity);
   }
 
   /**
    * {@inheritdoc}
    */
-  public function trackerDeleteNode($node) {
-    $engines = $this->getQualifyingEngines($node->getType());
+  public function trackerDeleteEntity($entity) {
+    $engines = $this->getQualifyingEngines($entity->getEntityTypeId(), $entity->bundle());
+    $ent_info = [
+      'datasource' => $entity->getEntityTypeId(),
+      'bundle' => $entity->bundle(),
+      'item_id' => $entity->id(),
+      'lang_code' => $entity->language()->getId()
+    ];
     foreach ($engines as $engine) {
-      $engine->deleteDocuments([$node->id()]);
-
-      $node_id = $node->getType() . '/' . $node->id() . ':' . $node->get('langcode')->value;
-      $engine->getTrackerInstance()->trackItemsDeleted([$node_id]);
-
+      $ent_id = $entity->getEntityTypeId() . '-' . $entity->language()->getId() . '-' . $entity->id();
+      $engine->deleteDocuments([$ent_id]);
+      $engine->getTrackerInstance()->trackItemsDeleted([$ent_info]);
     }
   }
 
   /**
    * {@inheritdoc}
    */
-  private function doUpdate($node, $isNew = FALSE) {
-    $engines = $this->getQualifyingEngines($node->getType());
+  private function doUpdate($entity, $isNew = FALSE) {
+    $engines = $this->getQualifyingEngines($entity->getEntityTypeId(), $entity->bundle());
+    $ent_info = [
+      'datasource' => $entity->getEntityTypeId(),
+      'bundle' => $entity->bundle(),
+      'item_id' => $entity->id(),
+      'lang_code' => $entity->language()->getId()
+    ];
     foreach ($engines as $engine) {
-      $node_id = $node->getType() . '/' . $node->id() . ':' . $node->get('langcode')->value;
-      $data = Database::prepareNodeToIndex($node_id, $engine->getEngineFields());
+      $data = Database::prepareEntityToIndex($ent_info, $engine->getEngineFields());
       $engine->indexDocuments([$data]);
 
       if ($isNew) {
-        $engine->getTrackerInstance()->trackItemsInserted([$node_id], 0);
+        $engine->getTrackerInstance()->trackItemsInserted([$ent_info], 0);
       }
     }
   }
@@ -63,19 +72,20 @@ class TrackingManager {
   /**
    * {@inheritdoc}
    */
-  private function getQualifyingEngines($node_type) {
+  private function getQualifyingEngines($entity_type, $bundle) {
 
     $engines = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->loadMultiple();
     foreach ($engines as $engine) {
       $server = $engine->getServerInstance();
-
+      $data_s = $engine->datasources();
       if (
         !$server->status()
         || !$server->isAvailable()
         || !$engine->datasources()
-        || (!in_array($node_type, $engine->datasources())
+        || !array_key_exists($entity_type, $data_s)
+        || !array_key_exists($bundle, $data_s[$entity_type])
         || !$engine->status() || !$engine->info()
-      )) {
+      ) {
         unset($engines[$engine->id()]);
       }
     }

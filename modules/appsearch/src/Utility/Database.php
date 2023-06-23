@@ -14,32 +14,87 @@ class Database {
   /**
    * {@inheritdoc}
    */
-  public static function getNodeCount($datasources) {
-    $query = \Drupal::database()->select('node_field_data', 'n')
-      ->fields('n', ['nid'])
-      ->condition('n.type', $datasources, 'IN')
-      ->condition('n.status', 1, '=');
-    return $query->countQuery()->execute()->fetchField();
+  public static function getEntitesCount($datasources) {
+    $count = 0;
+    foreach($datasources as $entity_type=>$bundle) {
+      $query = \Drupal::entityQuery($entity_type);
+      switch($entity_type) {
+      case 'comment':
+        $query->condition('comment_type', $bundle, 'IN');
+        $query->condition('status', 1);
+        break;
+      case 'taxonomy_term':
+        $query->condition('vid', $bundle, 'IN');
+        $query->condition('status', 1);
+        break;
+      case 'contact_message':
+      case 'file':
+      case 'path_alias':
+      case 'user':
+      case 'node':
+        $query->condition('status', 1);
+        break;
+      case 'shortcut':
+      case 'menu_link_content':
+        break;
+      default:
+        $query->condition('type', $bundle, 'IN');
+      }
+      $result = $query->count()->execute();
+      $count = $result + $count;
+    }
+    return $count;
+
   }
 
   /**
    * {@inheritdoc}
    */
-  public static function getNodes($datasources) {
-
+  public static function getEntities($datasources) {
     $collection = [];
-    $query = \Drupal::database()->select('node_field_data', 'n')
-      ->fields('n', ['type', 'nid', 'langcode'])
-      ->condition('n.type', $datasources, 'IN')
-      ->condition('n.status', 1, '=')
-      ->execute();
+    foreach($datasources as $entity_type=>$bundles) {
+      $query = \Drupal::entityQuery($entity_type);
+      switch($entity_type) {
+      case 'comment':
+        $query->condition('comment_type', $bundles, 'IN');
+        $query->condition('status', 1);
+        break;
+      case 'taxonomy_term':
+        $query->condition('vid', $bundles, 'IN');
+        $query->condition('status', 1);
+        break;
+      case 'contact_message':
+      case 'file':
+      case 'path_alias':
+      case 'user':
+        $query->condition('status', 1);
+        break;
+      case 'node':
+        $query->condition('type', $bundles, 'IN');
+        $query->condition('status', 1);
+        break;
+      case 'shortcut':
+      case 'menu_link_content':
+        break;
+      default:
+        $query->condition('type', $bundles, 'IN');
+      }
+      $result = $query->execute();
 
-    foreach ($query as $node) {
-      $collection[] = Common::createCombinedId($node);
+        foreach ($result as $entity_id) {
+          $entity = \Drupal::service('entity_type.manager')->getStorage($entity_type)->load($entity_id);
+
+          $collection[] = [
+            'datasource' => $entity->getEntityTypeId(),
+            'bundle' => $entity->bundle(),
+            'item_id' => $entity->id(),
+            'lang_code' => $entity->language()->getId()
+          ];
+        }
+        unset($query);
     }
 
     return $collection;
-
   }
 
   /**
@@ -52,19 +107,19 @@ class Database {
   /**
    * {@inheritdoc}
    */
-  public static function prepareNodeToIndex($nid, $_fields) {
+  public static function prepareEntityToIndex($entity_info, $_fields) {
+    $entity = \Drupal::entityTypeManager()->getStorage($entity_info['datasource'])->load($entity_info['item_id']);
     $response = [];
-    $node_id = static::filterNodeId($nid);
-    $node = Node::load($node_id);
-    $response['id'] = $node_id;
-    foreach ($node->getFields() as $name => $field) {
+    $response['id'] = $entity->getEntityTypeId() . "-" . $entity->language()->getId() . "-" . $entity->id();
+    foreach ($entity->getFields() as $name => $field) {
       if (isset($_fields[$name])) {
-        $field_type = $node->get($name)->getFieldDefinition()->getType();
-        static::mapFieldValues($node, $field_type, $name, $field, $response);
+        $field_type = $entity->get($name)->getFieldDefinition()->getType();
+        static::mapFieldValues($entity, $field_type, $name, $field, $response);
       }
     }
     return $response;
   }
+
 
   /**
    * Map Field Values.
@@ -112,16 +167,23 @@ class Database {
 
       // If created or changed field then convert timestamp to ISO 8601 format.
       // @See https://www.elastic.co/guide/en/elasticsearch/reference/current/date.html#date-epoch-seconds
+      case 'access':
+      case 'login':
+      case 'timestamp':
       case 'created':
       case 'changed':
         $timestamp = $field->getString();
-        $dt = new \DateTime("@$timestamp");
-        $response[$name] = $dt->format('c');
+        if (!empty($timestamp) AND $timestamp !== 0){
+          $dt = new \DateTime("@$timestamp");
+          $dt = $dt->format('c');
+          $response[$name] = $dt;
+        }
         break;
 
       default:
         $response[$name] = html_entity_decode($field->getString());
     }
+
   }
 
   /**
@@ -151,27 +213,6 @@ class Database {
     else {
       $response[$name] = $field->getString();
     }
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function getNodesByTaxonomyTermIds($termIds) {
-    $termIds = (array) $termIds;
-    if (empty($termIds)) {
-      return NULL;
-    }
-
-    $query = \Drupal::database()->select('taxonomy_index', 'ti');
-    $query->fields('ti', ['nid']);
-    $query->condition('ti.tid', $termIds, 'IN');
-    $query->distinct(TRUE);
-    $result = $query->execute();
-
-    if ($nodeIds = $result->fetchCol()) {
-      return Node::loadMultiple($nodeIds);
-    }
-    return NULL;
   }
 
 }

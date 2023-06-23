@@ -50,17 +50,9 @@ class Common {
   /**
    * {@inheritdoc}
    */
-  public static function createCombinedId($node) {
-
-    return $node->type . DATASOURCE_ID_SEPARATOR . $node->nid . ':' . $node->langcode;
-
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   public static function splitCombinedId($combined_id) {
     if (strpos($combined_id, DATASOURCE_ID_SEPARATOR) !== FALSE) {
+      $t = explode(DATASOURCE_ID_SEPARATOR, $combined_id, 2);
       return explode(DATASOURCE_ID_SEPARATOR, $combined_id, 2);
     }
     return [NULL, $combined_id];
@@ -135,6 +127,30 @@ class Common {
       return $str;
     }
     return ($cut ? substr($str, 0, $len) : substr($str, 0, strrpos(substr($str, 0, $len), ' ')));
+  }
+
+  /**
+   * Convert simple objects to array
+   */
+  public static function to_array($obj) {
+    if (!is_object($obj)){
+      return $obj;
+    }
+    return (array)$obj;
+  }
+
+  /**
+   * Fetch all content entities
+   */
+  public static function getContentEntities() {
+    $entity_type_definations =  \Drupal::entityTypeManager()->getDefinitions();
+    $entity_list = [];
+    foreach ($entity_type_definations as $key=>$value){
+      if ($value instanceof \Drupal\Core\Entity\ContentEntityType){
+        $entity_list[$key] = $value->getBundleLabel();
+      }
+    }
+    return $entity_list;
   }
 
 }

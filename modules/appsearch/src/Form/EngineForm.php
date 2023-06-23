@@ -7,6 +7,8 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\appsearch\AppSearchClientInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Drupal\appsearch\Utility\Common;
+
 
 /**
  * Class EngineForm for engine config entity.
@@ -105,19 +107,23 @@ class EngineForm extends EntityForm {
       '#required' => TRUE,
     ];
 
-    $form['datasources'] = [
-      '#type' => 'select',
-      '#title' => $this->t('Select content type'),
-      '#multiple' => TRUE,
-      '#size' => 20,
-      '#options' => $this->getAvailbleContentTypes(),
-      '#default_value' => $engine->datasources(),
-      '#description' => $this->t("Select from the available content types to be index on engine"),
-      '#required' => TRUE,
-      '#attributes' => [
-        'style' => 'width: 50em;',
-      ],
-    ];
+    // Option to select all content entities for indexing
+    // Get all Content entities
+    $dataSources = Common::getContentEntities();
+    $form['datasources']['#tree'] = TRUE;
+    $form['datasources']['#type'] = 'fieldset';
+    $form['datasources']['#required'] = TRUE;
+    $form['datasources']['#title'] = $this->t('Select all content to be indexed on Elastic Appsearch search engine');
+    $default_values = $engine->datasources();
+    foreach ($dataSources as $key=>$value) {
+      $form['datasources'][$key] = [
+        '#type' => 'checkboxes',
+        '#title' => $this->t($value),
+        '#multiple' => TRUE,
+        '#options' => $this->getentityBundles($key),
+        '#default_value' => $default_values[$key]? $default_values[$key] : "",
+      ];
+    }
 
     $form['status'] = [
       '#type' => 'checkbox',
@@ -131,18 +137,24 @@ class EngineForm extends EntityForm {
   }
 
   /**
-   * The engine list update callback.
+   * Fetch Entity Bundles for entity type
    */
-  public function updateEngineList(array &$form, FormStateInterface $form_state) {
-    return $form['engine'];
+  public function getentityBundles($entity_type) {
+    $bundles = \Drupal::service('entity_type.bundle.info')->getBundleInfo($entity_type);
+    $bundle_list = [];
+    foreach($bundles as $key=>$value) {
+      $bundle_list[$key] = $value['label'];
+    }
+    return $bundle_list;
   }
+
 
   /**
    * Fetch available content types available in system.
    */
   public function getAvailbleContentTypes() {
-    // @todo Add support for other entity types.
-    $node_types = $this->entityTypeManager->getStorage('node_type')->loadMultiple();
+
+    $node_types = NodeType::loadMultiple();
     // If you need to display them in a drop down:
     $types = [];
     foreach ($node_types as $node_type) {
@@ -173,6 +185,21 @@ class EngineForm extends EntityForm {
   public function save(array $form, FormStateInterface $form_state) {
     // Set entity label and id same as engine name.
     $engine = $this->entity;
+    $engine->set('label', $engine->getEngine());
+    $engine->set('id', $engine->getEngine());
+    $dataSources = $form_state->getValue('datasources');
+    // Remove unselected bundles from datasources array before saving.
+    foreach( $dataSources as $entity_type=>$bundles) {
+      foreach($bundles as $bundle_key=>$bundle_value){
+        if($bundle_value == 0){
+          unset($dataSources[$entity_type][$bundle_key]);
+        }
+        // If no bundle is selected for an entity then remove entity from datasources.
+        if (sizeof($dataSources[$entity_type]) == 0){
+          unset($dataSources[$entity_type]);
+        }
+      }
+    $engine->set('datasources', $dataSources);
     $status = $engine->save();
 
     if ($status) {
@@ -195,6 +222,7 @@ class EngineForm extends EntityForm {
     }
     $form_state->setRedirectUrl($redirect);
   }
+}
 
   /**
    * Get the list of existing engines.

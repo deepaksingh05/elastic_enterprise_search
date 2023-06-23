@@ -99,7 +99,7 @@ class Tracker {
    */
   protected function createInsertStatement() {
     return $this->getDatabaseConnection()->insert('appsearch_item')
-      ->fields(['engine_id', 'datasource', 'item_id', 'changed', 'status']);
+      ->fields(['engine_id', 'datasource', 'bundle', 'item_id', 'lang_code', 'changed', 'status']);
   }
 
   /**
@@ -136,7 +136,7 @@ class Tracker {
    */
   protected function createRemainingItemsStatement($engine_id = NULL) {
     $select = $this->createSelectStatement();
-    $select->fields('eap', ['item_id']);
+    $select->fields('eap', ['datasource','bundle','item_id','lang_code']);
     if ($engine_id) {
       $select->condition('eap.engine_id', $engine_id);
     }
@@ -144,7 +144,8 @@ class Tracker {
     // Use the same direction for both sorts to avoid performance problems.
     $order = 'DESC';
     $select->orderBy('eap.changed', $order);
-    // Add a secondary sort on item ID to make the order completely predictable.
+    // Add a secondary sort on Satasource and item ID to make the order completely predictable.
+    $select->orderBy('eap.datasource', $order);
     $select->orderBy('eap.item_id', $order);
 
     return $select;
@@ -162,26 +163,28 @@ class Tracker {
       foreach (array_chunk($ids, 1000) as $ids_chunk) {
         // We have to make sure we don't try to insert duplicate items.
         $select = $this->createSelectStatement()
-          ->fields('eap', ['item_id']);
-        $select->condition('eap.item_id', $ids_chunk, 'IN');
+          ->fields('eap', ['datasource', 'bundle','item_id', 'lang_code']);
+        $datasource = array_column($ids_chunk, 'datasource');
+        $select->condition('eap.datasource', array_unique(array_column($ids_chunk, 'datasource')), 'IN');
+        $select->condition('eap.bundle', array_unique(array_column($ids_chunk, 'bundle')), 'IN');
+        $select->condition('eap.item_id', array_unique(array_column($ids_chunk, 'item_id')), 'IN');
+        $select->condition('eap.lang_code', array_unique(array_column($ids_chunk, 'lang_code')), 'IN');
         $existing = $select
-          ->execute()
-          ->fetchCol();
-        $existing = array_flip($existing);
-
+          ->execute()->fetchAll();
+        $existing = array_map(['Drupal\appsearch\Utility\Common', 'to_array'], $existing);
         $insert = $this->createInsertStatement();
-        foreach ($ids_chunk as $item_id) {
-          if (isset($existing[$item_id])) {
-            continue;
+        foreach ($ids_chunk as $item) {
+          if (array_search($item, $existing) === FALSE) {
+            $insert->values([
+              'engine_id' => $engine_id,
+              'datasource' => $item['datasource'],
+              'bundle' => $item['bundle'],
+              'item_id' => $item['item_id'],
+              'lang_code' => $item['lang_code'],
+              'changed' => $this->getTimeService()->getRequestTime(),
+              'status' => ($status) ? $status : $this::STATUS_NOT_INDEXED,
+            ]);
           }
-          [$datasource_id] = Common::splitCombinedId($item_id);
-          $insert->values([
-            'engine_id' => $engine_id,
-            'datasource' => $datasource_id,
-            'item_id' => $item_id,
-            'changed' => $this->getTimeService()->getRequestTime(),
-            'status' => ($status) ? $status : $this::STATUS_NOT_INDEXED,
-          ]);
         }
         if ($insert->count()) {
           $insert->execute();
@@ -193,6 +196,7 @@ class Tracker {
       $transaction->rollBack();
     }
   }
+
 
   /**
    * {@inheritdoc}
@@ -254,13 +258,13 @@ class Tracker {
   public function trackItemsIndexed(array $ids) {
     $transaction = $this->getDatabaseConnection()->startTransaction();
     try {
-      // Process the IDs in chunks so we don't create an overly large UPDATE
-      // statement.
-      $ids_chunks = array_chunk($ids, 1000);
-      foreach ($ids_chunks as $ids_chunk) {
+      foreach ($ids as $id) {
         $update = $this->createUpdateStatement();
         $update->fields(['status' => $this::STATUS_INDEXED]);
-        $update->condition('item_id', $ids_chunk, 'IN');
+        $update->condition('datasource', $id['datasource'], '=');
+        $update->condition('bundle', $id['bundle'], '=');
+        $update->condition('item_id', $id['item_id'], '=');
+        $update->condition('lang_code', $id['lang_code'], '=');
         $update->execute();
       }
     }
@@ -282,7 +286,10 @@ class Tracker {
       foreach ($ids_chunks as $ids_chunk) {
         $delete = $this->createDeleteStatement();
         if ($ids_chunk) {
-          $delete->condition('item_id', $ids_chunk, 'IN');
+          $delete->condition('item_id', $ids_chunk['datasource'], 'IN');
+          $delete->condition('item_id', $ids_chunk['bundle'], 'IN');
+          $delete->condition('item_id', $ids_chunk['item_id'], 'IN');
+          $delete->condition('item_id', $ids_chunk['lang_code'], 'IN');
         }
         $delete->execute();
       }
@@ -320,8 +327,8 @@ class Tracker {
       if ($limit >= 0) {
         $select->range(0, $limit);
       }
-
-      return $select->execute()->fetchCol();
+      $result = $select->execute()->fetchAll();
+      return array_map(['Drupal\appsearch\Utility\Common', 'to_array'], $result);
     }
     catch (\Exception $e) {
       $this->logException($e);

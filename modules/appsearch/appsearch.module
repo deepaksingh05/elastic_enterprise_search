@@ -6,7 +6,8 @@
  */
 
 use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\node\NodeInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Database\Database;
 
 /**
  * Load all theme functions.
@@ -71,33 +72,80 @@ function appsearch_theme() {
 }
 
 /**
- * Implements hook_node_insert().
+ * Implements hook_entity_insert().
  */
-function appsearch_node_insert(NodeInterface $node) {
-  if ($node->isPublished()) {
-    // Generate alias before indexing as alias will not be available.
-    \Drupal::service('pathauto.generator')->updateEntityAlias($node, 'insert');
-    \Drupal::service('appsearch.entity.tracking_manager')->trackerInsertNode($node);
+function appsearch_entity_insert(EntityInterface $entity) {
+  // If status field is available for the entity then index only published content.
+  if (method_exists($entity, 'hasField') && $entity->hasField('status')) {
+    if ($entity->status->getString() === "1") {
+      \Drupal::service('appsearch.entity.tracking_manager')->trackerInsertEntity($entity);
+    }
+  }
+  else {
+    \Drupal::service('appsearch.entity.tracking_manager')->trackerInsertEntity($entity);
+  }
+}
+
+
+/**
+ * Implements hook_entity_update().
+ */
+function appsearch_entity_update(EntityInterface $entity) {
+  // If status field is available for the entity then index only published content.
+  if (method_exists($entity, 'hasField') && $entity->hasField('status')) {
+    // Delete indexed entity if entity is un published.
+    if ($entity->original->status->getString() === "1" && $entity->status->getString() !== "1") {
+      \Drupal::service('appsearch.entity.tracking_manager')->trackerDeleteEntity($entity);
+    }
+    if ($entity->status->getString() === "1") {
+      \Drupal::service('appsearch.entity.tracking_manager')->trackerUpdateEntity($entity);
+    }
+  }
+  else {
+    \Drupal::service('appsearch.entity.tracking_manager')->trackerUpdateEntity($entity);
   }
 }
 
 /**
- * Implements hook_node_update().
+ * Implements hook_entity_delete().
  */
-function appsearch_node_update(NodeInterface $node) {
-
-  if ($node->original->status->getString() === "1" && $node->status->getString() !== "1") {
-    \Drupal::service('appsearch.entity.tracking_manager')->trackerDeleteNode($node);
-  }
-
-  if ($node->status->getString() === "1") {
-    \Drupal::service('appsearch.entity.tracking_manager')->trackerUpdateNode($node);
-  }
+function appsearch_entity_delete(EntityInterface $entity) {
+  \Drupal::service('appsearch.entity.tracking_manager')->trackerDeleteEntity($entity);
 }
 
 /**
- * Implements hook_node_delete().
+ * Add 2 columns bundle and lang_code to appsearch_item table.
  */
-function appsearch_node_delete(NodeInterface $node) {
-  \Drupal::service('appsearch.entity.tracking_manager')->trackerDeleteNode($node);
+function appsearch_update_8001(){
+  $bundle_spec = [
+    'type' => 'varchar',
+    'description' => "The bundle of the entity being indexed",
+    'length' => 20,
+    'not null' => FALSE,
+  ];
+  $langcode_spec = [
+    'type' => 'varchar',
+    'description' => "The language code of the entity",
+    'length' => 20,
+    'not null' => FALSE,
+  ];
+  $schema = Database::getConnection()->schema();
+  $schema->addField('appsearch_item', 'bundle', $bundle_spec);
+  $schema->addField('appsearch_item', 'lang_code', $langcode_spec);
+}
+
+/**
+ * Remove existing primary key for appsearch_item table.
+ */
+function appsearch_update_8002() {
+  $schema = Database::getConnection()->schema();
+  $schema->dropPrimaryKey('appsearch_item');
+}
+
+/**
+ * Add new composite primary key with columns engine_id, datasource, item_id.
+ */
+function appsearch_update_8003() {
+  $schema = Database::getConnection()->schema();
+  $schema->addPrimaryKey('appsearch_item', ['engine_id', 'datasource', 'item_id']);
 }
