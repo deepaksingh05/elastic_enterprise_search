@@ -175,7 +175,8 @@ class Engine extends ConfigEntityBase implements EngineInterface {
   /**
    * Returns the client instance.
    *
-   * @return \Elastic\EnterpriseSearch\AppSearch\Client
+   * @return mixed
+   *   \Elastic\EnterpriseSearch\AppSearchClient || NULL
    *   The client instance.
    */
   public function getClient() {

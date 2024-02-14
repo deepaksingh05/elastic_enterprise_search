@@ -52,6 +52,9 @@ class SearchUiForm extends EntityForm {
         'wrapper' => 'form_settings',
       ],
     ];
+    $engine_value = (
+            !empty($form_state->getUserInput()['engine'])
+          ) ? $form_state->getUserInput()['engine'] : $appsearch_searchui->getEngine();
 
     $form['settings'] = [
       '#type' => 'fieldset',
@@ -61,10 +64,6 @@ class SearchUiForm extends EntityForm {
       '#prefix' => '<div id="form_settings">',
       '#suffix' => '</div>',
     ];
-
-    $engine_value = (
-            !empty($form_state->getValue('engine'))
-          ) ? $form_state->getValue('engine') : $appsearch_searchui->getEngine();
 
     $form['settings']['field_title'] = [
       '#type' => 'select',
@@ -98,8 +97,7 @@ class SearchUiForm extends EntityForm {
       ],
     ];
 
-    $fields_selected = (!empty($form_state->getValue('fields_filter'))) ?
-      $form_state->getValue('fields_filter') : $appsearch_searchui->getFieldsFilter();
+    $fields_selected = $appsearch_searchui->getFieldsFilter() ?? [];
 
     $available_fields = $this->getSearchableSelected($fields_selected, $engine_value);
     $defaults_disjunctives = $appsearch_searchui->getFieldsFilterDisjunctive();
@@ -204,10 +202,11 @@ class SearchUiForm extends EntityForm {
     $response = [];
 
     if ($name) {
-      // $engine = \Drupal::entityTypeManager()->getStorage('appsearch_engine')->load($name);
-      /** @var \Drupal\appsearch\Entity\AppsearchEngine $engine */
+      /** @var \Drupal\appsearch\Entity\Engine $engine */
       $engine = $this->entityTypeManager->getStorage('appsearch_engine')->load($name);
-      $schema_items = $engine->getClient()->getSchema(new GetSchema($name));
+      $engine_name = $engine->getEngine();
+      $app_search_client = $engine->getClient();
+      $schema_items = $app_search_client->getSchema(new GetSchema($engine_name));
       $schema_items = $schema_items->asArray();
       $engine_schema = $engine->getEngineFields();
       foreach ($schema_items as $field => $type) {
