@@ -1,6 +1,6 @@
 import React from "react";
 
-export default (props) => {
+const Title =  (props) => {
   const result = props.result;
   return (
     <span className="sui-result__title"
@@ -8,3 +8,4 @@ export default (props) => {
     />
   )
 }
+export default Title;

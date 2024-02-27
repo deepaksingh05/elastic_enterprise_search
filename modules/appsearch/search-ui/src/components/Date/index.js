@@ -1,6 +1,6 @@
 import React from "react";
 
-export default (props) => {
+const Date = (props) => {
   let result = props.result;
   const month = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   let date = null;
@@ -17,3 +17,5 @@ export default (props) => {
     </div>
   )
 }
+
+export default Date;

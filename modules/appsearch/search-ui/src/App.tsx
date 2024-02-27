@@ -15,10 +15,7 @@ import {
   WithSearch
 } from "@elastic/react-search-ui";
 import {
-  BooleanFacet,
   Layout,
-  SingleLinksFacet,
-  SingleSelectFacet
 } from "@elastic/react-search-ui-views";
 import "@elastic/react-search-ui-views/lib/styles/styles.css";
 import { SearchDriverOptions } from "@elastic/search-ui";

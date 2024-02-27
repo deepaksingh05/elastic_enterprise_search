@@ -1,6 +1,6 @@
 import React from "react";
 
-export default (props) => {
+const Image = (props) => {
   let image = '';
   const result = props.result;
   image = result.field_image && result.field_image.raw ? result.field_image.raw : '';
@@ -13,3 +13,4 @@ export default (props) => {
 
   return (null)
 }
+export default Image;

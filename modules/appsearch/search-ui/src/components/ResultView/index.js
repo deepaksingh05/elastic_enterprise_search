@@ -38,7 +38,7 @@ const ResultItem = ({ result, onClickLink }) => {
   )
 };
 
-export default (props) => {
+const ResultView = (props) => {
 
   return (<WithSearch mapContextToProps={({ searchTerm }) => ({ searchTerm })}>
     {({ searchTerm }) => {
@@ -49,3 +49,5 @@ export default (props) => {
   </WithSearch >
   );
 }
+
+export default ResultView
