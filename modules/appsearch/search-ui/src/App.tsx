@@ -104,11 +104,12 @@ export default function App() {
                       {wasSearched && (
                         <React.Fragment>
                           {Object.keys(appConfig.facets).map((facet) => {
+                            let label = appConfig.facets[facet].name;
                             return (
                               <Facet
+                                label={label}
                                 key={facet}
                                 field={facet}
-                                label={facet}
                                 filterType="any"
                                 isFilterable={true}
                               />
