@@ -75,8 +75,6 @@ function appsearch_theme() {
  */
 function appsearch_node_insert(NodeInterface $node) {
   if ($node->isPublished()) {
-    // Generate alias before indexing as alias will not be available.
-    \Drupal::service('pathauto.generator')->updateEntityAlias($node, 'insert');
     \Drupal::service('appsearch.entity.tracking_manager')->trackerInsertNode($node);
   }
 }

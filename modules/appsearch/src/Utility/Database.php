@@ -93,8 +93,7 @@ class Database {
         break;
 
       case 'path':
-        // If url alias exists then use it, Otherwise use node url.
-        $response[$name] = \Drupal::service('path_alias.manager')->getAliasByPath('/node/' . $node->id());
+        $response[$name] = '/node/' . $node->id();
         break;
 
       case 'text':
