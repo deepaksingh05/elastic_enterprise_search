@@ -46,7 +46,12 @@ class Database {
    * {@inheritdoc}
    */
   public static function filterNodeId($node_id) {
-    return filter_var($node_id, FILTER_SANITIZE_NUMBER_INT);
+    // Extract the node id between '/' and ':'.
+    preg_match('/\/(.*?)\:/', $node_id, $matches);
+    if (isset($matches[1])) {
+      return filter_var($matches[1], FILTER_SANITIZE_NUMBER_INT);
+    }
+    return NULL;
   }
 
   /**
@@ -93,7 +98,8 @@ class Database {
         break;
 
       case 'path':
-        $response[$name] = '/node/' . $node->id();
+        // If url alias exists then use it, Otherwise use node url.
+        $response[$name] = \Drupal::service('path_alias.manager')->getAliasByPath('/node/' . $node->id());
         break;
 
       case 'text':
