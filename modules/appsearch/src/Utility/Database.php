@@ -46,7 +46,12 @@ class Database {
    * {@inheritdoc}
    */
   public static function filterNodeId($node_id) {
-    return filter_var($node_id, FILTER_SANITIZE_NUMBER_INT);
+    // Extract the node id between '/' and ':'.
+    preg_match('/\/(.*?)\:/', $node_id, $matches);
+    if (isset($matches[1])) {
+      return filter_var($matches[1], FILTER_SANITIZE_NUMBER_INT);
+    }
+    return NULL;
   }
 
   /**
